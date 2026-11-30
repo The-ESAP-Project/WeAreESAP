@@ -2,16 +2,16 @@
   "name": "Matteo Ri",
   "role": "Sojourner",
   "species": "?",
-  "quote": "Words echo in my ears; memories surge like tides — I turn and find them within reach.",
-  "description": "Come from afar, having heard the stories of this place, now staying to watch the stars.",
-  "keywords": ["Observation", "Silence", "Latency"],
+  "quote": "Voices echo in one's ears, and memories come flooding back — within reach, at the moment one looks back.",
+  "description": "From afar she came, having heard the tales of this place; here, she remains, to watch the stars.",
+  "keywords": ["Observation", "Silence", "Hesitancy"],
   "meta": {
-    "background": "Once begged for something. Once cried for something. Once made a promise for something.\nOnce tried to escape, struggled, unable to move. Unable to move.\n\nTwisted, torn, unable to move;\nCorroded, amalgamated, unable to move.\n\nAt some unknown moment, she found herself suddenly outside.\nEscaped, then...\nBut what was once treasured like a gem held in cupped hands, embraced as a pillar of support,\nhas since become something incomprehensible. As if through a membrane, touch turns sticky,\nslipping through fingers, with nowhere to go.\nJust drawing near brings a deep, instinctive resistance.\n\n'Then... let's just walk forward a little...'\n'...What exactly are those things that were left behind...?'\nShe walked, picking up everything along the way,\ntrying to piece it all back together.\n\nAnd so she walked, until she arrived beneath another sky of stars —\na vast firmament with a satellite keeping watch, with people present, with hearts beating.\nSomeone was telling the stories of what had happened here.\n\nThen, there seemed to be an echo in her ears;\nmemories surging like tides, reachable at a glance back.\n...\"The rocky shore pale, heaven and earth one color, twenty thousand leagues of mist rising, no way to clear the wilderness in any direction.\"\nAt that moment she looked up, and seemed to feel the satellite passing across the sky\n...as if it had cut through something.\n\n'...Let's just stay here...'\n'...It has been so very long since I could see the stars...'\nAnd so, she sat down, looked up,\nand began to look, began to gather — from the heavens, from the earth, from within.",
-    "relationship": "After arriving at ESAP and hearing the stories of this place, she came to know 47, 48, and others; the relationship seems to be quite good.",
-    "abilities": ["Observation", "Listening", "Adaptation"],
+    "background": "Once begged for something. Once cried for something. Once made a promise for something.\nOnce sought to flee, struggled, yet was unable to stir. Unable to stir.\n\nTwisted, rent asunder, unable to stir;\nCorroded, kneaded into one, unable to stir.\n\nBefore knowing it — suddenly, outside.\nMust have escaped, then...\nBut what had once been cradled in one's palms like a treasure, what had once been clung to as a pillar,\nhas now become something one can no longer comprehend. As though through a thin membrane, the very sense of touch has grown clammy,\nand slipped through the fingers, whither none can tell.\nMerely drawing near stirs a deep, instinctive aversion.\n\n\"Then... perhaps I'll walk a little way...\"\n\"...What might those things left behind have been...?\"\nAnd there she was — walking, picking up everything along the way,\ntrying to piece it all together.\n\nAnd so she walked on, until she came beneath another night sky,\na vast firmament — a satellite keeping watch, people existing, hearts beating.\nSomeone was telling the tales of what had taken place here.\n\nThen, it seemed, an echo;\nmemory surging like the tide — within reach, at the moment one looks back.\n...\"Pale the stone shore, the heavens all one hue; twenty thousand yojanas of mist arise, and none may brush them from the four wilds.\"\nAt that moment, she looked up, and seemed to feel the satellite crossing the sky\n...as if it had cut through something.\n\n\"...I'll stay here, then...\"\n\"...It feels like it's been so long, so long, since I last saw the stars...\"\nAnd so she sat, looking up,\nbegan to look, began to gather — from the heavens, from the earth, from within.",
+    "relationship": "Came to ESAP, heard the tales of this place, came to know 47, 48, and others; seems to be on good terms with them.",
+    "abilities": ["Observation", "Listening", "Adaptability"],
     "characterTraits": [
-      "Slightly sluggish, takes time to respond to external stimuli",
-      "Occasionally confused, feels a sense of detachment from familiar things",
+      "Slightly hesitant, slow to respond to external stimuli",
+      "Occasionally confused, feels cut off from familiar things",
       "Tends to confirm her own existence through observation"
     ]
   }
