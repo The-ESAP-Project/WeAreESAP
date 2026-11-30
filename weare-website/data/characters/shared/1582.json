@@ -5,6 +5,7 @@
     "primary": "#DECF2A",
     "dark": "#001826"
   },
-  "backgroundImage": "/assets/images/characters/img_notfound.webp",
+  "backgroundImage": "/assets/images/characters/1582/hero.webp",
+  "backgroundPosition": "center top",
   "tier": "guest"
 }
