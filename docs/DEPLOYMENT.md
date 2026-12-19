@@ -68,6 +68,6 @@ docker inspect --format '{{.State.Health.Status}}' weare-esap
 
 ## 持续集成
 
-GitHub Actions 从 `.nvmrc` 读取 Node 版本，依赖安装统一使用 bun（`bun install --frozen-lockfile`，锁文件为根目录 `bun.lock`）。`test.yml` 检查覆盖共享组件和三个站点的 Biome、`bun audit`、单元测试、生产构建，以及两个 Next.js 站点的 Docker 镜像。Playwright 运行 weare-website 的 Chromium、Firefox 和 Mobile Chrome 测试。`deploy.yml` 负责 esap-ltd 的 Cloudflare Workers 部署（见上文 Cloudflare 段）。
+GitHub Actions 从 `.nvmrc` 读取 Node 版本，依赖安装统一使用 bun（`bun install --frozen-lockfile`，锁文件为根目录 `bun.lock`）。`test.yml` 检查覆盖共享组件和三个站点的 Biome、`bun audit`、单元测试、生产构建。Playwright 运行 weare-website 的 Chromium、Firefox 和 Mobile Chrome 测试。`deploy.yml` 负责 esap-ltd 的 Cloudflare Workers 部署（见上文 Cloudflare 段）。
 
 CI Action 版本：checkout 7.0.1、setup-node 7.1.0、upload-artifact 7.0.2、setup-bun v2、wrangler-action v3。Action 自身携带的 Node 补丁由 GitHub Runner 提供，与 `setup-node` 为项目安装的 Node 是两套运行时；GitHub 托管 Runner 的补丁状态仍需由平台保证。
