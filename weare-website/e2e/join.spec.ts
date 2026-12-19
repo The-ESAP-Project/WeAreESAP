@@ -13,7 +13,11 @@
 
 import { expect, test } from "@playwright/test";
 import { ROUTES, TIMEOUTS, VIEWPORTS } from "./fixtures/test-data";
-import { navigateAndWait, waitForAnimation } from "./utils/helpers";
+import {
+  navigateAndWait,
+  toggleTheme,
+  waitForAnimation,
+} from "./utils/helpers";
 
 test.describe("加入我们页面", () => {
   test.beforeEach(async ({ page }) => {
@@ -49,7 +53,7 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示谁适合加入区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证角色类型卡片网格
     const grids = page.locator(".grid");
@@ -63,7 +67,7 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示欢迎和不欢迎的清单", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 查找绿色区域（欢迎）
     const greenSection = page.locator("[class*='bg-green']");
@@ -87,10 +91,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示参与方式区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到参与方式区域
-    await page.evaluate(() => window.scrollBy(0, 1000));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 1000, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有多个参与方式卡片
@@ -105,10 +111,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示创建角色流程", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到角色创建区域
-    await page.evaluate(() => window.scrollBy(0, 1500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 1500, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有步骤卡片
@@ -123,10 +131,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示创作指南区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到创作指南
-    await page.evaluate(() => window.scrollBy(0, 2000));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 2000, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有核心原则卡片
@@ -147,10 +157,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示社区文化区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到社区文化
-    await page.evaluate(() => window.scrollBy(0, 2500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 2500, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有多个社区价值观卡片
@@ -165,10 +177,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示贡献方式区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到贡献方式
-    await page.evaluate(() => window.scrollBy(0, 3000));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 3000, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有贡献类型卡片（3个）
@@ -183,10 +197,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示联系方式区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到联系方式
-    await page.evaluate(() => window.scrollBy(0, 3500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 3500, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证联系方式区域存在
@@ -196,10 +212,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示 FAQ 区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到 FAQ
-    await page.evaluate(() => window.scrollBy(0, 3800));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 3800, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有 FAQ 标题
@@ -214,10 +232,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示下一步行动区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到下一步
-    await page.evaluate(() => window.scrollBy(0, 4200));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 4200, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有下一步卡片
@@ -227,10 +247,12 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该显示结语区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到页面底部
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有黄色高亮文字
@@ -250,14 +272,16 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该支持页面滚动", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 获取初始位置
     const initialScrollY = await page.evaluate(() => window.scrollY);
     expect(initialScrollY).toBe(0);
 
     // 向下滚动
-    await page.evaluate(() => window.scrollBy(0, 1500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 1500, behavior: "instant" })
+    );
     await waitForAnimation(page, 800);
 
     // 验证已滚动
@@ -265,7 +289,7 @@ test.describe("加入我们页面", () => {
     expect(newScrollY).toBeGreaterThan(initialScrollY);
 
     // 滚动回顶部
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await waitForAnimation(page, 800);
 
     const finalScrollY = await page.evaluate(() => window.scrollY);
@@ -276,7 +300,7 @@ test.describe("加入我们页面", () => {
     // 设置移动端视口
     await page.setViewportSize(VIEWPORTS.MOBILE);
     await page.goto(ROUTES.JOIN);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证导航栏可见
     const nav = page.locator("nav");
@@ -292,16 +316,22 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该支持主题切换", async ({ page }) => {
-    // 查找主题切换按钮
-    const themeToggle = page.getByLabel("切换主题");
-    await expect(themeToggle).toBeVisible();
+    // 桌面端点导航栏按钮,移动端走菜单(helpers 自动适配)
+    const themeButton = page.getByRole("button", { name: /theme|主题/i });
+    const desktopReady = await themeButton
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (desktopReady) {
+      await expect(themeButton).toBeVisible();
+    }
 
     // 获取初始主题
     const htmlElement = page.locator("html");
     const initialClass = await htmlElement.getAttribute("class");
 
     // 切换主题
-    await themeToggle.click();
+    await toggleTheme(page);
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证主题已更改
@@ -315,7 +345,7 @@ test.describe("加入我们页面", () => {
 
     if (await charactersLink.isVisible()) {
       await charactersLink.click();
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
 
       // 验证已导航到角色页面
       await expect(page).toHaveURL(/\/characters/);
@@ -340,7 +370,7 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该验证页面基本布局结构", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证主容器
     const main = page.locator("main");
@@ -364,7 +394,7 @@ test.describe("加入我们页面", () => {
     // 设置平板视口
     await page.setViewportSize(VIEWPORTS.TABLET);
     await page.goto(ROUTES.JOIN);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证布局
     const mainContent = page.locator("main");
@@ -381,7 +411,7 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该有丰富的交互式内容", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证有大量的标题结构
     const h2Count = await page.locator("h2").count();
@@ -401,7 +431,7 @@ test.describe("加入我们页面", () => {
   });
 
   test("应该使用 ESAP 品牌色彩", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证有黄色元素
     const yellowElements = page.locator("[class*='esap-yellow']");

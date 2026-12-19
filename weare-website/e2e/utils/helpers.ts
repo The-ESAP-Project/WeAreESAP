@@ -49,7 +49,7 @@ export async function navigateAndWait(
   waitForSelector?: string
 ): Promise<void> {
   await page.goto(url);
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("load");
 
   if (waitForSelector) {
     await page.waitForSelector(waitForSelector, { state: "visible" });
@@ -58,38 +58,82 @@ export async function navigateAndWait(
 
 /**
  * 切换主题（明亮/暗色）
+ * 桌面端点导航栏的切换按钮；移动端桌面按钮是 display:none，
+ * 通过移动菜单里的主题按钮切换（菜单随后保持打开状态由调用方处理）。
  * @param page Playwright 页面对象
  */
 export async function toggleTheme(page: Page): Promise<void> {
   const themeButton = page.getByRole("button", { name: /theme|主题/i });
-  await themeButton.click();
+  // 等 island hydrate 完成(SSR 后 aria-label 短暂是"加载中");5s 内不出现
+  // 才视为移动端(display:none 的桌面按钮),回退到移动菜单路径。
+  const desktopReady = await themeButton
+    .waitFor({ state: "visible", timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (desktopReady) {
+    await themeButton.click();
+    await waitForAnimation(page, 200);
+    return;
+  }
+
+  // 移动端:打开菜单后使用菜单内的主题按钮。spring 展开动画中的
+  // 元素可能短暂不可命中,用 force 点击绕过 actionability 检查。
+  await page.locator('[data-testid="mobile-menu-button"]').click();
+  const menuThemeButton = page
+    .locator('[data-testid="mobile-menu"]')
+    .getByRole("button", { name: /主题/i });
+  await menuThemeButton.waitFor({ state: "attached", timeout: 5000 });
+  await menuThemeButton.click({ force: true });
   await waitForAnimation(page, 200);
+  await page.locator('[data-testid="mobile-menu-button"]').click();
 }
 
 /**
  * 切换到指定语言
+ * 桌面端通过 LanguageSwitcher 的 menuitem;移动端桌面切换器不可见,
+ * 使用移动菜单内的语言按钮(中 / EN / 日)。
  * @param page Playwright 页面对象
  * @param locale 语言代码 ('zh', 'en', 'ja')
  */
+const mobileLocaleNames: Record<string, string> = {
+  "zh-CN": "中",
+  en: "EN",
+  ja: "日",
+};
+
 export async function switchLanguage(
   page: Page,
   locale: "zh-CN" | "en" | "ja"
 ): Promise<void> {
-  // 点击语言切换器
+  // 点击语言切换器(先等 hydrate,同 toggleTheme)
   const languageButton = page.getByRole("button", { name: /language|语言/i });
-  await languageButton.click();
+  const desktopLanguageReady = await languageButton
+    .waitFor({ state: "visible", timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (desktopLanguageReady) {
+    await languageButton.click();
 
-  // 等待下拉菜单出现
-  await waitForAnimation(page, 200);
+    // 等待下拉菜单出现
+    await waitForAnimation(page, 200);
 
-  // 点击对应语言选项（使用实际显示的文本）
-  const localeMap = {
-    "zh-CN": "简体中文",
-    en: "English",
-    ja: "日本語",
-  };
+    // 点击对应语言选项（使用实际显示的文本）
+    const localeMap = {
+      "zh-CN": "简体中文",
+      en: "English",
+      ja: "日本語",
+    };
 
-  await page.getByRole("menuitem", { name: localeMap[locale] }).click();
+    await page.getByRole("menuitem", { name: localeMap[locale] }).click();
+  } else {
+    // 移动端:打开菜单后直接点菜单内的语言按钮(force 同上)
+    await page.locator('[data-testid="mobile-menu-button"]').click();
+    const menuLocaleButton = page
+      .locator('[data-testid="mobile-menu"]')
+      .getByRole("button", { name: mobileLocaleNames[locale], exact: true });
+    await menuLocaleButton.waitFor({ state: "attached", timeout: 5000 });
+    await menuLocaleButton.click({ force: true });
+  }
 
   // 等待URL变化
   if (locale === "zh-CN") {
@@ -111,6 +155,8 @@ export async function switchLanguage(
   // 等待页面加载完成（使用 domcontentloaded 而不是 networkidle）
   await page.waitForLoadState("domcontentloaded");
   await waitForAnimation(page, 500);
+
+  // 移动端整页导航后菜单状态重置,无需收起
 }
 
 /**
@@ -193,7 +239,7 @@ export async function getComputedStyle(
  */
 export async function waitForPageStable(page: Page): Promise<void> {
   await page.waitForLoadState("domcontentloaded");
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("load");
 
   // 在 Next.js 开发模式下，等待 "Compiling" 状态消失
   try {

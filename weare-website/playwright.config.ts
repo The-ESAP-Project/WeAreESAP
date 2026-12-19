@@ -18,10 +18,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 3 : undefined,
+  // CI pins 3 workers; locally 25% keeps ~30 firefox workers from starving
+  // the single-process `astro preview` server (networkidle flakiness).
+  workers: process.env.CI ? 3 : "25%",
   reporter: "html",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://127.0.0.1:4573",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // 设置浏览器语言为中文
@@ -55,8 +57,12 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: "pnpm start",
-    url: "http://localhost:3000",
+    // Serve the Astro build with a dependency-free static server that
+    // mirrors Workers assets' 404-page handling; unlike `astro preview`
+    // it has no daemon state to get wedged between local runs. The
+    // dedicated port keeps coincidental localhost:4321 dev servers out.
+    command: "node ./scripts/e2e-server.mjs 4573",
+    url: "http://127.0.0.1:4573",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },
