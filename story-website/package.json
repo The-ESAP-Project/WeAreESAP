@@ -15,24 +15,26 @@
     "url": "https://github.com/The-ESAP-Project/WeAreESAP"
   },
   "scripts": {
-    "dev": "bun run prebuild && next dev --port 3001",
+    "dev": "bun run prebuild && astro dev --port 3001",
     "prebuild": "node ./scripts/generate-build-info.mjs && node ./scripts/update-story-timestamps.mjs",
-    "build": "next build",
-    "start": "next start",
+    "build": "bun run prebuild && astro build",
+    "preview": "bun run prebuild && astro preview",
+    "deploy": "wrangler deploy",
     "test:unit": "bun run prebuild && vitest",
     "test:unit:run": "bun run prebuild && vitest run",
     "lint": "biome check",
     "lint:fix": "biome check --fix",
-    "format": "biome format --write .",
-    "license:add": "node ./scripts/add-license-headers.js"
+    "format": "biome format --write ."
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.10",
     "@esap/shared-ui": "workspace:*",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "astro": "^7.5.2",
     "framer-motion": "12.43.0",
     "fuse.js": "^7.5.0",
     "lxgw-wenkai-webfont": "^1.7.0",
-    "next": "16.3.8",
-    "next-intl": "^4.14.4",
     "next-themes": "^0.4.6",
     "pangu": "^7.2.1",
     "react": "19.3.0",
@@ -42,7 +44,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.13",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.5.1",
@@ -51,10 +53,10 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^4.1.11",
     "jsdom": "29.1.1",
-    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=24.22.1 <25"

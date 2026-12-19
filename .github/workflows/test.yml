@@ -105,10 +105,10 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
       - name: Check production build output
         run: |
-          if [ '${{ matrix.site }}' = 'esap-ltd' ]; then
-            test -f 'esap-ltd/dist/index.html'
+          if [ '${{ matrix.site }}' = 'weare-website' ]; then
+            test -f 'weare-website/.next/standalone/weare-website/server.js'
           else
-            test -f '${{ matrix.site }}/.next/standalone/${{ matrix.site }}/server.js'
+            test -f '${{ matrix.site }}/dist/index.html'
           fi
 
   all-tests-passed:

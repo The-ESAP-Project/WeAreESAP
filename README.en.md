@@ -66,7 +66,7 @@ WeAreESAP/
 │   ├── lib/                  # Utilities and data loaders
 │   ├── types/                # TypeScript type definitions
 │   └── public/               # Static assets
-├── story-website/            # Next.js project (interactive stories, story.esaps.net)
+├── story-website/            # Astro static site (interactive stories, story.esaps.net, served by Cloudflare Workers)
 ├── esap-ltd/                 # Astro static site (studio homepage esap.ltd, served by Cloudflare Workers)
 ├── packages/shared-ui/       # Shared React animation components
 ├── docs/                     # Worldbuilding documents
