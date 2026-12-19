@@ -9,17 +9,17 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/__tests__/**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "out", "dist"],
+    exclude: ["node_modules", "dist", ".astro", "out"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
       exclude: [
         "node_modules/",
-        ".next/",
-        "out/",
+        ".astro/",
         "dist/",
         "data/",
         "scripts/",
+        "public/",
         "**/*.config.{ts,js,mjs,mts}",
         "**/*.d.ts",
         "**/types/**",
@@ -29,7 +29,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
 });

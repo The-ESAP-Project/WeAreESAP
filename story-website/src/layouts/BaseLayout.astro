@@ -1,0 +1,152 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "yakuhanjp/dist/css/yakuhanmp.css";
+import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
+import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+import "../styles/globals.css";
+import { Footer } from "@/components/layout/Footer";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import { buildSearchIndex } from "@/lib/search-index";
+import { SITE_CONFIG, DEFAULT_IMAGES } from "@/lib/constants";
+import {
+  createTranslator,
+  islandMessages,
+  type Locale,
+  localePaths,
+  locales,
+} from "@/i18n";
+
+interface Props {
+  locale: Locale;
+  /** URL path of the page currently rendered, e.g. "/" or "/en/about". */
+  pathname: string;
+  /**
+   * Page title without the site suffix; rendered as
+   * `${title} | ${siteTitle}`. Omit for the default home title.
+   */
+  title?: string;
+  /**
+   * Fully-formed title rendered as-is (the home metadata title already
+   * carries the site name, so applying the suffix would duplicate it).
+   */
+  titleFull?: string;
+  description?: string;
+  keywords?: string[];
+  /** Open Graph type; defaults to "website". */
+  ogType?: string;
+  /** Absolute or site-relative OG image; defaults to the site OG image. */
+  ogImage?: string;
+}
+
+const { locale, pathname, title, titleFull, description, keywords, ogType, ogImage } = Astro.props;
+
+const common = createTranslator(locale, "common");
+const siteTitle = common("metadata.title");
+
+const fullTitle = titleFull ?? (title ? `${title} | ${siteTitle}` : siteTitle);
+const metaDescription = description ?? common("metadata.description");
+const resolvedKeywords =
+  keywords ??
+  (Array.isArray(common.raw("metadata.keywords"))
+    ? (common.raw("metadata.keywords") as string[])
+    : []);
+const pageUrl = new URL(pathname, SITE_CONFIG.baseUrl);
+const resolvedOgImage = new URL(ogImage ?? DEFAULT_IMAGES.ogDefault, SITE_CONFIG.baseUrl).href;
+const localePrefix = locale === "zh-CN" ? "" : `/${locale}`;
+
+const paths = localePaths(pathname);
+const chromeMessages = islandMessages(locale, "common", "search");
+const footerMessages = islandMessages(locale, "common");
+const searchIndex = await buildSearchIndex(locale);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {resolvedKeywords.length > 0 && <meta name="keywords" content={resolvedKeywords.join(", ")} />}
+    <meta name="author" content={SITE_CONFIG.authors.join(", ")} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="alternate" type="application/rss+xml" href={`${SITE_CONFIG.baseUrl}${localePrefix}/rss.xml`} />
+    <link rel="alternate" type="application/atom+xml" href={`${SITE_CONFIG.baseUrl}${localePrefix}/atom.xml`} />
+    {locales.map((l) => (
+      <link rel="alternate" hreflang={l} href={new URL(paths[l], SITE_CONFIG.baseUrl).href} />
+    ))}
+    <meta property="og:type" content={ogType ?? "website"} />
+    <meta property="og:site_name" content={SITE_CONFIG.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={pageUrl.href} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    <link rel="canonical" href={pageUrl.href} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-precomposed.png" />
+
+    <!-- Set the theme class before first paint; same storage key and
+         behavior as next-themes (attribute="class", defaultTheme="system"). -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var systemDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches;
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : systemDark
+                ? "dark"
+                : "light";
+          document.documentElement.classList.remove("light", "dark");
+          document.documentElement.classList.add(theme);
+        } catch (e) {}
+      })();
+    </script>
+
+    <noscript>
+      <style>
+        [style*="opacity: 0"] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="antialiased">
+    <SiteChrome
+      client:load
+      locale={locale}
+      pathname={pathname}
+      localePaths={paths}
+      searchIndex={searchIndex}
+      messages={chromeMessages}
+    />
+    <main class="min-h-screen">
+      <slot />
+    </main>
+    <Footer client:visible locale={locale} messages={footerMessages} />
+  </body>
+</html>

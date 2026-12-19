@@ -1,0 +1,123 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import { HomeHero } from "@/components/home/HomeHero";
+import { FormatBadge, StatusBadge } from "@/components/story/StoryBadge";
+import { createTranslator, islandMessages, localePath, type Locale } from "@/i18n";
+import { DEFAULT_IMAGES, SITE_CONFIG } from "@/lib/constants";
+import { loadStory, loadStoryRegistry } from "@/lib/story-loader";
+import type { Story } from "@/types/story";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const t = createTranslator(locale, "home.metadata");
+const tFeatured = createTranslator(locale, "home.featured");
+const tMore = createTranslator(locale, "home.moreStories");
+const tS = createTranslator(locale, "stories");
+
+const registry = await loadStoryRegistry();
+const sorted = registry.sort((a, b) => a.order - b.order);
+
+const fullStories = (
+  await Promise.all(sorted.map((s) => loadStory(s.slug, locale)))
+).filter((s): s is Story => s !== null);
+
+const [featured, ...rest] = fullStories;
+
+const ogUrl = new URL(DEFAULT_IMAGES.ogDefault, SITE_CONFIG.baseUrl).href;
+---
+
+<div>
+  <HomeHero
+    client:visible
+    locale={locale}
+    messages={islandMessages(locale, "home")}
+  />
+
+  {featured && (
+    <section class="max-w-5xl mx-auto px-4 pt-8 pb-8">
+      <h2 class="text-2xl font-bold text-foreground mb-6">{tFeatured("title")}</h2>
+      <a href={localePath(locale, `/stories/${featured.slug}`)} class="block group">
+        <div class="rounded-xl border border-border overflow-hidden hover:border-esap-blue/50 transition-colors">
+          {featured.coverImage && (
+            <div class="relative h-52 md:h-64 bg-muted">
+              <img
+                src={featured.coverImage}
+                alt={featured.title}
+                class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+          )}
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-2">
+              <FormatBadge label={tS(`filter.${featured.format}`)} />
+              <StatusBadge label={tS(`status.${featured.status}`)} />
+            </div>
+            <h3 class="text-xl font-bold text-foreground group-hover:text-esap-blue transition-colors mb-2">
+              {featured.title}
+            </h3>
+            {featured.subtitle && (
+              <p class="text-sm text-muted-foreground italic mb-3">
+                {featured.subtitle}
+              </p>
+            )}
+            <p class="text-sm text-muted-foreground line-clamp-3">
+              {featured.description}
+            </p>
+            <p class="text-sm text-esap-blue mt-4">{tFeatured("readMore")} →</p>
+          </div>
+        </div>
+      </a>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="max-w-5xl mx-auto px-4 pb-16">
+      <h2 class="text-2xl font-bold text-foreground mb-6">{tMore("title")}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {rest.map((story) => (
+          <a key={story.slug} href={localePath(locale, `/stories/${story.slug}`)} class="block group">
+            <div class="rounded-xl border border-border overflow-hidden hover:border-esap-blue/50 transition-colors">
+              {story.coverImage && (
+                <div class="relative h-40 md:h-48 bg-muted">
+                  <img
+                    src={story.coverImage}
+                    alt={story.title}
+                    class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              )}
+              <div class="p-4">
+                <div class="flex items-center gap-2 mb-2">
+                  <FormatBadge label={tS(`filter.${story.format}`)} />
+                  <StatusBadge label={tS(`status.${story.status}`)} />
+                </div>
+                <h3 class="text-base font-bold text-foreground group-hover:text-esap-blue transition-colors mb-1">
+                  {story.title}
+                </h3>
+                <p class="text-xs text-muted-foreground line-clamp-2">
+                  {story.description}
+                </p>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</div>

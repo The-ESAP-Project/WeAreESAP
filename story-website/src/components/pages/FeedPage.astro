@@ -1,0 +1,184 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import { RssCopyButton } from "@/components/pages/RssCopyButton";
+import { AnimatedSection } from "@/components/ui/AnimatedSection";
+import { Icon } from "@/components/ui/Icon";
+import { createTranslator, locales, localePath, type Locale } from "@/i18n";
+import { SITE_CONFIG } from "@/lib/constants";
+import { loadStory, loadStoryRegistry } from "@/lib/story-loader";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale, "rss");
+
+const registry = await loadStoryRegistry();
+const stories = (
+  await Promise.all(registry.map((entry) => loadStory(entry.slug, locale)))
+).filter(
+  (s): s is NonNullable<typeof s> => s !== null && s.status !== "draft"
+);
+stories.sort(
+  (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+);
+
+const LOCALE_PREFIX: Record<string, string> = {
+  "zh-CN": "",
+  en: "/en",
+  ja: "/ja",
+};
+
+const LOCALE_LABEL: Record<string, string> = {
+  "zh-CN": "中文",
+  en: "English",
+  ja: "日本語",
+};
+
+const prefix = LOCALE_PREFIX[locale] ?? "";
+const rssUrl = `${SITE_CONFIG.baseUrl}${prefix}/rss.xml`;
+const atomUrl = `${SITE_CONFIG.baseUrl}${prefix}/atom.xml`;
+const otherLocales = locales.filter((l) => l !== locale);
+const dateLocale = locale;
+---
+
+<div class="min-h-screen">
+  <div class="max-w-3xl mx-auto px-4 py-12">
+    <AnimatedSection client:visible>
+      <!-- Header -->
+      <div class="mb-10">
+        <div class="flex items-center gap-3 mb-4">
+          <Icon name="Rss" size={28} className="text-orange-500" />
+          <h1 class="text-3xl font-bold text-foreground">
+            {t("title")}
+          </h1>
+        </div>
+        <p class="text-muted-foreground">{t("description")}</p>
+      </div>
+
+      <!-- Current locale feed URLs -->
+      <div class="mb-6">
+        <h2 class="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          {t("feedUrl")}
+        </h2>
+        <div class="space-y-2">
+          {[
+            { label: "RSS", url: rssUrl },
+            { label: "Atom", url: atomUrl },
+          ].map(({ label, url }) => (
+            <div class="flex items-center gap-2 p-3 rounded-lg bg-muted/50 border border-border">
+              <span class="text-xs font-mono font-semibold w-10 shrink-0 text-muted-foreground">
+                {label}
+              </span>
+              <span class="flex-1 font-mono text-sm truncate text-foreground">
+                {url}
+              </span>
+              <RssCopyButton
+                client:load
+                url={url}
+                copyLabel={t("copyUrl")}
+                copiedLabel={t("copied")}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Other languages -->
+      {otherLocales.length > 0 && (
+        <div class="mb-10">
+          <h2 class="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+            {t("otherLanguages")}
+          </h2>
+          <div class="space-y-6">
+            {otherLocales.map((l) => {
+              const lPrefix = LOCALE_PREFIX[l] ?? "";
+              return (
+                <div class="rounded-lg border border-border overflow-hidden">
+                  <div class="px-4 py-2.5 bg-muted/50 border-b border-border">
+                    <span class="text-sm font-medium text-foreground">
+                      {LOCALE_LABEL[l]}
+                    </span>
+                  </div>
+                  <div class="divide-y divide-border">
+                    {[
+                      {
+                        label: "RSS",
+                        url: `${SITE_CONFIG.baseUrl}${lPrefix}/rss.xml`,
+                      },
+                      {
+                        label: "Atom",
+                        url: `${SITE_CONFIG.baseUrl}${lPrefix}/atom.xml`,
+                      },
+                    ].map(({ label, url }) => (
+                      <div class="flex items-center gap-3 px-4 py-3">
+                        <span class="text-xs font-mono font-semibold w-10 shrink-0 text-muted-foreground">
+                          {label}
+                        </span>
+                        <span class="flex-1 font-mono text-xs text-muted-foreground truncate">
+                          {url}
+                        </span>
+                        <RssCopyButton
+                          client:load
+                          url={url}
+                          copyLabel={t("copyUrl")}
+                          copiedLabel={t("copied")}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <!-- Recent updates -->
+      <div>
+        <h2 class="text-lg font-semibold text-foreground mb-4">
+          {t("recentUpdates")}
+        </h2>
+        {stories.length === 0 ? (
+          <p class="text-muted-foreground text-sm">{t("noStories")}</p>
+        ) : (
+          <div class="space-y-1">
+            {stories.slice(0, 10).map((story) => (
+              <a
+                href={localePath(locale, `/stories/${story.slug}`)}
+                class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-muted/50 transition-colors group"
+              >
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-medium text-foreground group-hover:text-esap-blue transition-colors truncate">
+                    {story.title}
+                  </div>
+                  {story.synopsis && (
+                    <div class="text-xs text-muted-foreground mt-0.5 truncate">
+                      {story.synopsis}
+                    </div>
+                  )}
+                </div>
+                <div class="text-xs text-muted-foreground shrink-0">
+                  {new Date(story.updatedAt).toLocaleDateString(dateLocale)}
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </AnimatedSection>
+  </div>
+</div>
