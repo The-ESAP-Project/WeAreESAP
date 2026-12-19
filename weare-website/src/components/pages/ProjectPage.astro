@@ -1,0 +1,62 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { ProjectIsland } from "@/components/pages/ProjectIsland";
+import { createTranslator, getMessages, type Locale } from "@/i18n";
+import { DEFAULT_IMAGES, SITE_CONFIG } from "@/lib/constants";
+import { loadJsonFile } from "@/lib/data-loader";
+import { buildAlternates } from "@/lib/metadata";
+import type { ProjectData } from "@/types/project";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  basePath: string;
+}
+
+const { locale, pathname, basePath } = Astro.props;
+
+const t = createTranslator(locale, "project.metadata");
+const title = `${t("title")} - ${t("subtitle")}`;
+const description = t("description");
+const rawKeywords = t.raw("keywords");
+const keywords = Array.isArray(rawKeywords) ? (rawKeywords as string[]) : [];
+const alternates = buildAlternates(locale, basePath);
+
+const data = await loadJsonFile<ProjectData>(
+  ["data", "project"],
+  "overview.json",
+  locale
+);
+
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={pathname}
+  basePath={basePath}
+  title={title}
+  description={description}
+  keywords={keywords}
+  languages={alternates.languages}
+>
+  <ProjectIsland
+    client:load
+    locale={locale}
+    messages={messages}
+    data={data}
+  />
+</BaseLayout>

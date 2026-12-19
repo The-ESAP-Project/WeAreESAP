@@ -1,0 +1,58 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { TechIsland } from "@/components/pages/TechIsland";
+import { createTranslator, getMessages, type Locale } from "@/i18n";
+import { DEFAULT_IMAGES, SITE_CONFIG } from "@/lib/constants";
+import { loadJsonFiles } from "@/lib/data-loader";
+import { buildAlternates } from "@/lib/metadata";
+import type { TechModule } from "@/types/tech";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  basePath: string;
+}
+
+const { locale, pathname, basePath } = Astro.props;
+
+const t = createTranslator(locale, "tech.metadata");
+const title = `${t("title")} - ${SITE_CONFIG.siteName}`;
+const description = t("description");
+const alternates = buildAlternates(locale, basePath);
+
+const modules = await loadJsonFiles<TechModule>(["data", "tech"], locale, {
+  sortByOrder: true,
+});
+
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={pathname}
+  basePath={basePath}
+  title={title}
+  description={description}
+  ogImage={DEFAULT_IMAGES.homepage}
+  languages={alternates.languages}
+>
+  <TechIsland
+    client:load
+    locale={locale}
+    messages={messages}
+    modules={modules}
+  />
+</BaseLayout>

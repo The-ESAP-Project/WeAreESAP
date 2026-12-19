@@ -3,13 +3,16 @@
   "files": {
     "includes": [
       "**",
-      "!**/.next",
+      "!**/.astro",
+      "!**/*.astro",
+      "!**/dist",
       "!**/out",
       "!**/build",
       "!**/node_modules",
       "!**/.turbo",
       "!**/public",
       "!**/scripts",
+      "!**/src/data/build-info.json",
       "!**/playwright-report",
       "!**/test-results"
     ]

@@ -1,0 +1,141 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "../styles/globals.css";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import Footer from "@/components/layout/Footer.astro";
+import { WebsiteJsonLd } from "@/components/seo/WebsiteJsonLd";
+import { getMessages, localePaths, type Locale } from "@/i18n";
+import { buildSearchIndex } from "@/lib/search-index";
+import { DEFAULT_IMAGES, SITE_CONFIG } from "@/lib/constants";
+
+interface Props {
+  locale: Locale;
+  /** Locale-prefixed URL path of the page being rendered. */
+  pathname: string;
+  /** Page path without locale prefix (chrome active-link matching). */
+  basePath: string;
+  /** Full <title> content. */
+  title: string;
+  description: string;
+  keywords?: string[];
+  ogImage?: string;
+  ogType?: string;
+  ogImageAlt?: string;
+  /** hreflang alternates per locale URL. */
+  languages?: Record<string, string>;
+  /** Emit <meta name="robots" content="noindex"> (404 etc.). */
+  noindex?: boolean;
+}
+
+const {
+  locale,
+  pathname,
+  basePath,
+  title,
+  description,
+  keywords = [],
+  ogImage = DEFAULT_IMAGES.homepage,
+  ogType = "website",
+  ogImageAlt = SITE_CONFIG.siteName,
+  languages,
+  noindex = false,
+} = Astro.props;
+
+const pageUrl = new URL(pathname, SITE_CONFIG.baseUrl);
+const ogImageUrl = new URL(ogImage, SITE_CONFIG.baseUrl);
+const searchIndex = await buildSearchIndex(locale);
+const messages = getMessages(locale);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
+    <meta name="author" content="AptS:1547, AptS:1548" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.ico" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_CONFIG.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl.href} />
+    <meta property="og:image" content={ogImageUrl.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl.href} />
+    <link rel="canonical" href={pageUrl.href} />
+    {languages && Object.entries(languages).map(([hreflang, href]) => (
+      <link rel="alternate" hreflang={hreflang} href={href} />
+    ))}
+
+    <WebsiteJsonLd locale={locale} />
+
+    <!-- Set the theme class before first paint; same storage key and
+         behavior as next-themes (attribute="class", defaultTheme="system"). -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var systemDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches;
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : systemDark
+                ? "dark"
+                : "light";
+          document.documentElement.classList.remove("light", "dark");
+          document.documentElement.classList.add(theme);
+        } catch (e) {}
+      })();
+    </script>
+
+    <noscript>
+      <style>
+        [style*="opacity: 0"] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="antialiased">
+    <SiteChrome
+      client:load
+      locale={locale}
+      messages={messages}
+      localePaths={localePaths(pathname)}
+      basePath={basePath}
+      searchIndex={searchIndex}
+    />
+    <!-- 各页面 island 自带 <main>,与原 Next 页面 DOM 一致 -->
+    <slot />
+    <Footer locale={locale} />
+    <ScrollToTop client:load />
+  </body>
+</html>
