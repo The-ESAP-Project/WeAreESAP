@@ -15,12 +15,12 @@
     "url": "https://github.com/The-ESAP-Project/WeAreESAP"
   },
   "scripts": {
-    "dev": "pnpm run prebuild && next dev --port 3001",
+    "dev": "bun run prebuild && next dev --port 3001",
     "prebuild": "node ./scripts/generate-build-info.mjs && node ./scripts/update-story-timestamps.mjs",
     "build": "next build",
     "start": "next start",
-    "test:unit": "pnpm run prebuild && vitest",
-    "test:unit:run": "pnpm run prebuild && vitest run",
+    "test:unit": "bun run prebuild && vitest",
+    "test:unit:run": "bun run prebuild && vitest run",
     "lint": "biome check",
     "lint:fix": "biome check --fix",
     "format": "biome format --write .",

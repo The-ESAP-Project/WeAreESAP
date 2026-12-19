@@ -1,0 +1,347 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import {
+  AnimatedSection,
+  CountUp,
+  ParallaxSection,
+} from "@esap/shared-ui";
+import { Typewriter } from "@/components/ui/Typewriter";
+import { createTranslator, type Locale, localePath } from "@/i18n";
+import { EXTERNAL_LINKS, ROUTES } from "@/lib/constants";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale, "home");
+
+const features = [
+  {
+    key: "storytelling",
+    dot: "bg-esap-yellow",
+    line: "bg-esap-yellow/30 group-hover:bg-esap-yellow",
+  },
+  {
+    key: "worldbuilding",
+    dot: "bg-esap-pink",
+    line: "bg-esap-pink/30 group-hover:bg-esap-pink",
+  },
+  {
+    key: "opensource",
+    dot: "bg-esap-blue",
+    line: "bg-esap-blue/30 group-hover:bg-esap-blue",
+  },
+] as const;
+
+const stats = [
+  { label: t("stats.since"), value: 2021, suffix: "", isNumber: true },
+  { label: t("stats.characters"), value: 10, suffix: "+", isNumber: true },
+  { label: t("stats.stories"), value: 4, suffix: "", isNumber: true },
+  {
+    label: t("stats.opensource"),
+    value: t("stats.opensourceValue"),
+    suffix: "",
+    isNumber: false,
+  },
+];
+---
+
+<section
+  class="relative min-h-[calc(100vh-4rem)] flex items-center overflow-hidden"
+>
+  {/* Background decorations with parallax */}
+  <div class="absolute inset-0 pointer-events-none">
+    <ParallaxSection client:visible speed={0.3}>
+      <div class="absolute top-20 -right-32 w-96 h-96 rounded-full bg-esap-yellow/5 blur-3xl"></div>
+    </ParallaxSection>
+    <ParallaxSection client:visible speed={0.5}>
+      <div class="absolute bottom-20 -left-32 w-96 h-96 rounded-full bg-esap-pink/5 blur-3xl"></div>
+    </ParallaxSection>
+    <ParallaxSection client:visible speed={0.4}>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-esap-blue/3 blur-3xl"></div>
+    </ParallaxSection>
+  </div>
+
+  <div
+    class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32 w-full"
+  >
+    <AnimatedSection client:visible>
+      <div class="max-w-3xl">
+        <p class="text-sm font-mono tracking-widest text-muted-foreground uppercase">
+          {t("hero.tagline")}
+        </p>
+        <h1
+          class="mt-6 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.1]"
+        >
+          <Typewriter client:load text={t("hero.title")} speed={80} delay={400} />
+        </h1>
+        <p
+          class="mt-8 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl"
+        >
+          {t("hero.description")}
+        </p>
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a
+            href={localePath(locale, ROUTES.products)}
+            class="inline-flex items-center px-7 py-3.5 rounded-lg bg-foreground text-background font-medium text-sm hover:opacity-90 transition-opacity"
+          >
+            {t("cta.explore")}
+            <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </a>
+          <a
+            href={EXTERNAL_LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center px-7 py-3.5 rounded-lg border border-border text-foreground font-medium text-sm hover:bg-muted transition-colors"
+          >
+            <svg class="mr-2 w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+              />
+            </svg>
+            {t("cta.github")}
+          </a>
+        </div>
+      </div>
+    </AnimatedSection>
+
+    {/* Gradient line decoration */}
+    <div
+      class="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-esap-pink/20 to-transparent"
+    ></div>
+  </div>
+
+  {/* Scroll hint */}
+  <div
+    class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/40"
+  >
+    <div class="w-px h-8 bg-linear-to-b from-transparent to-muted-foreground/20"></div>
+  </div>
+</section>
+
+{/* Stats Bar */}
+<section class="border-y border-border bg-muted/30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible>
+      <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-border">
+        {stats.map((stat, i) => {
+          return (
+            <div
+              key={stat.label}
+              class="py-8 md:py-10 px-4 md:px-8 text-center"
+            >
+              <p class="text-2xl md:text-3xl font-bold text-foreground font-mono">
+                {stat.isNumber ? (
+                  <CountUp
+                    client:visible
+                    value={stat.value as number}
+                    suffix={stat.suffix}
+                    delay={i * 0.1}
+                  />
+                ) : (
+                  (stat.value as string)
+                )}
+              </p>
+              <p class="mt-1 text-xs md:text-sm text-muted-foreground">
+                {stat.label}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </AnimatedSection>
+  </div>
+</section>
+
+{/* Features */}
+<section class="py-20 md:py-32">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible>
+      <p class="text-sm font-mono tracking-widest text-muted-foreground uppercase">
+        {t("features.sectionTitle")}
+      </p>
+      <div class="mt-2 w-12 h-0.5 bg-linear-to-r from-esap-yellow to-esap-pink" />
+    </AnimatedSection>
+
+    <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+      {features.map((feature, i) => {
+        return (
+          <AnimatedSection
+            client:visible
+            key={feature.key}
+            delay={i * 0.15}
+          >
+            <div class="group relative h-full">
+              <div class={`w-3 h-3 rounded-full ${feature.dot} mb-6`} />
+              <h3 class="text-xl font-semibold text-foreground">
+                {t(`features.${feature.key}.title`)}
+              </h3>
+              <p class="mt-4 text-muted-foreground leading-relaxed">
+                {t(`features.${feature.key}.description`)}
+              </p>
+              <div class={`mt-6 h-px ${feature.line} transition-colors duration-500`} />
+            </div>
+          </AnimatedSection>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+{/* Showcase */}
+<section class="py-20 md:py-32 bg-muted/30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible>
+      <p class="text-sm font-mono tracking-widest text-muted-foreground uppercase">
+        {t("showcase.title")}
+      </p>
+      <div class="mt-2 w-12 h-0.5 bg-linear-to-r from-esap-pink to-esap-blue" />
+    </AnimatedSection>
+
+    <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* We Are ESAP */}
+      <AnimatedSection client:visible delay={0.1}>
+        <a
+          href={EXTERNAL_LINKS.weareWebsite}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group block relative p-8 md:p-10 rounded-2xl border border-border bg-background hover:border-esap-yellow/50 transition-all duration-300 h-full"
+        >
+          <div
+            class="absolute top-0 left-0 w-full h-1 rounded-t-2xl bg-linear-to-r from-esap-yellow to-esap-yellow-dark opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          />
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-2xl font-bold text-foreground">
+                {t("showcase.weare.title")}
+              </h3>
+              <p class="mt-3 text-muted-foreground">
+                {t("showcase.weare.description")}
+              </p>
+            </div>
+            <svg
+              class="w-5 h-5 text-muted-foreground group-hover:text-esap-yellow transition-colors shrink-0 mt-1"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M7 17L17 7M17 7H7M17 7v10"
+              />
+            </svg>
+          </div>
+          <div
+            class="mt-6 flex items-center gap-2 text-xs text-muted-foreground font-mono"
+          >
+            <span class="w-2 h-2 rounded-full bg-esap-yellow" />
+            weare.esaps.net
+          </div>
+        </a>
+      </AnimatedSection>
+
+      {/* ESAP Stories */}
+      <AnimatedSection client:visible delay={0.2}>
+        <a
+          href={EXTERNAL_LINKS.storyWebsite}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group block relative p-8 md:p-10 rounded-2xl border border-border bg-background hover:border-esap-pink/50 transition-all duration-300 h-full"
+        >
+          <div
+            class="absolute top-0 left-0 w-full h-1 rounded-t-2xl bg-linear-to-r from-esap-pink to-esap-pink-dark opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          />
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-2xl font-bold text-foreground">
+                {t("showcase.stories.title")}
+              </h3>
+              <p class="mt-3 text-muted-foreground">
+                {t("showcase.stories.description")}
+              </p>
+            </div>
+            <svg
+              class="w-5 h-5 text-muted-foreground group-hover:text-esap-pink transition-colors shrink-0 mt-1"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M7 17L17 7M17 7H7M17 7v10"
+              />
+            </svg>
+          </div>
+          <div
+            class="mt-6 flex items-center gap-2 text-xs text-muted-foreground font-mono"
+          >
+            <span class="w-2 h-2 rounded-full bg-esap-pink" />
+            story.esaps.net
+          </div>
+        </a>
+      </AnimatedSection>
+    </div>
+
+    <AnimatedSection client:visible delay={0.3}>
+      <div class="mt-8 text-center">
+        <a
+          href={localePath(locale, ROUTES.products)}
+          class="text-sm text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+        >
+          {t("showcase.viewAll")}
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </a>
+      </div>
+    </AnimatedSection>
+  </div>
+</section>
+
+{/* Philosophy / Brand Statement */}
+<section class="py-20 md:py-32">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <AnimatedSection client:visible>
+      <blockquote
+        class="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground leading-snug"
+      >
+        &ldquo;{t("philosophy.quote")}&rdquo;
+      </blockquote>
+      <p class="mt-8 text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+        {t("philosophy.description")}
+      </p>
+      <div
+        class="mt-10 mx-auto w-24 h-1 rounded-full bg-linear-to-r from-esap-yellow via-esap-pink to-esap-blue"
+      />
+    </AnimatedSection>
+  </div>
+</section>

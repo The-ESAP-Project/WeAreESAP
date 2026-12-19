@@ -4,13 +4,16 @@
     "includes": [
       "**",
       "!**/.next",
+      "!**/dist",
+      "!**/.astro",
+      "!**/*.astro",
       "!**/out",
       "!**/build",
       "!**/node_modules",
       "!**/.turbo",
       "!**/public",
       "!**/scripts",
-      "!**/data/build-info.json"
+      "!**/src/data/build-info.json"
     ]
   },
   "formatter": {

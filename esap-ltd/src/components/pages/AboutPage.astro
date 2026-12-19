@@ -1,0 +1,174 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import { AnimatedSection } from "@esap/shared-ui";
+import { createTranslator, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale, "about");
+
+const values = t.raw("values.items") as Array<{
+  title: string;
+  description: string;
+}>;
+
+const members = t.raw("team.members") as Array<{
+  name: string;
+  role: string;
+}>;
+
+const accentColors = [
+  { bg: "bg-esap-yellow", border: "border-esap-yellow/20" },
+  { bg: "bg-esap-pink", border: "border-esap-pink/20" },
+  { bg: "bg-esap-blue", border: "border-esap-blue/20" },
+];
+
+const memberStyles = [
+  { border: "border-esap-yellow/40", bg: "bg-esap-yellow/10" },
+  { border: "border-esap-pink/40", bg: "bg-esap-pink/10" },
+  { border: "border-esap-blue/40", bg: "bg-esap-blue/10" },
+];
+---
+
+{/* Page Header */}
+<section class="pt-16 md:pt-24 pb-12">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible>
+      <p class="text-sm font-mono tracking-widest text-muted-foreground uppercase">
+        About
+      </p>
+      <h1 class="mt-4 text-4xl md:text-5xl font-bold text-foreground tracking-tight">
+        {t("title")}
+      </h1>
+      <div
+        class="mt-6 w-16 h-1 rounded-full bg-linear-to-r from-esap-yellow via-esap-pink to-esap-blue"
+      />
+    </AnimatedSection>
+  </div>
+</section>
+
+{/* Mission */}
+<section class="pb-20 md:pb-28">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible delay={0.1}>
+      <div class="relative pl-6 border-l-2 border-esap-pink/30">
+        <h2 class="text-lg font-mono tracking-wide text-muted-foreground uppercase">
+          {t("mission.title")}
+        </h2>
+        <p
+          class="mt-6 text-xl md:text-2xl text-foreground leading-relaxed font-light"
+        >
+          {t("mission.content")}
+        </p>
+      </div>
+    </AnimatedSection>
+  </div>
+</section>
+
+{/* Values */}
+<section class="py-20 md:py-28 bg-muted/30">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible>
+      <p class="text-sm font-mono tracking-widest text-muted-foreground uppercase">
+        {t("values.title")}
+      </p>
+      <div class="mt-2 w-12 h-0.5 bg-linear-to-r from-esap-yellow to-esap-pink" />
+    </AnimatedSection>
+
+    <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+      {values.map((item, i) => {
+        return (
+          <AnimatedSection
+            client:visible
+            key={item.title}
+            delay={(i + 1) * 0.1}
+          >
+            <div
+              class={`relative p-8 rounded-2xl bg-background border ${accentColors[i % 3].border} h-full`}
+            >
+              <div class={`w-3 h-3 rounded-full ${accentColors[i % 3].bg} mb-6`} />
+              <h3 class="text-lg font-semibold text-foreground">
+                {item.title}
+              </h3>
+              <p class="mt-3 text-muted-foreground leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+          </AnimatedSection>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+{/* Team */}
+<section class="py-20 md:py-28">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <AnimatedSection client:visible>
+      <p class="text-sm font-mono tracking-widest text-muted-foreground uppercase">
+        {t("team.title")}
+      </p>
+      <div class="mt-2 w-12 h-0.5 bg-linear-to-r from-esap-blue to-esap-pink" />
+    </AnimatedSection>
+
+    <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-6">
+      {members.map((member, i) => {
+        const id = member.name.match(/\d{4}/)?.[0];
+        const style = memberStyles[i % 3];
+        return (
+          <AnimatedSection
+            client:visible
+            key={member.name}
+            delay={(i + 1) * 0.1}
+          >
+            <div
+              class="group p-8 rounded-2xl border border-border hover:border-border/80 transition-colors text-center"
+            >
+              <div
+                class={`relative w-20 h-20 mx-auto rounded-full overflow-hidden border-2 ${style.border} ${style.bg}`}
+              >
+                <span
+                  class="absolute inset-0 flex items-center justify-center text-sm font-bold font-mono text-muted-foreground"
+                >
+                  {id ?? "?"}
+                </span>
+                {id && (
+                  <img
+                    src={`/assets/images/characters/${id}/avatar.webp`}
+                    alt={member.name}
+                    width="80"
+                    height="80"
+                    loading="lazy"
+                    draggable="false"
+                    class="absolute inset-0 w-full h-full object-cover"
+                  />
+                )}
+              </div>
+              <p class="mt-5 font-semibold text-foreground font-mono text-sm">
+                {member.name}
+              </p>
+              <p class="mt-1 text-sm text-muted-foreground">
+                {member.role}
+              </p>
+            </div>
+          </AnimatedSection>
+        );
+      })}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,75 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "../styles/globals.css";
+import { createTranslator } from "@/i18n";
+
+// Static 404 page: rendered with the default locale text, then the inline
+// script below swaps the copy for readers whose NEXT_LOCALE cookie says en
+// (mirroring the old not-found.tsx behavior).
+const t = createTranslator("zh-CN", "notFound");
+const en = createTranslator("en", "notFound");
+---
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t("heading")}</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body class="antialiased">
+    <div
+      class="min-h-screen flex flex-col items-center justify-center px-4 text-center"
+    >
+      <h1
+        class="text-8xl font-bold bg-linear-to-r from-[#ffd93d] via-[#ff69b4] to-[#4da6ff] bg-clip-text text-transparent"
+      >
+        404
+      </h1>
+      <h2 id="nf-heading" class="mt-4 text-xl font-semibold">{t("heading")}</h2>
+      <p id="nf-description" class="mt-2 text-muted-foreground">
+        {t("description")}
+      </p>
+      <a
+        id="nf-back-home"
+        href="/"
+        class="mt-8 px-6 py-3 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity"
+      >
+        {t("backHome")}
+      </a>
+    </div>
+
+    <script is:inline define:vars={{ enHeading: en("heading"), enDescription: en("description"), enBackHome: en("backHome") }}>
+      (function () {
+        try {
+          var match = document.cookie
+            .split("; ")
+            .find(function (c) {
+              return c.startsWith("NEXT_LOCALE=");
+            });
+          if (match && match.split("=")[1] === "en") {
+            document.documentElement.lang = "en";
+            document.getElementById("nf-heading").textContent = enHeading;
+            document.getElementById("nf-description").textContent = enDescription;
+            document.getElementById("nf-back-home").textContent = enBackHome;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </body>
+</html>
+
