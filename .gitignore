@@ -6,3 +6,4 @@ tmp/
 .pnpm-store/
 .astro/
 .wrangler/
+coverage/

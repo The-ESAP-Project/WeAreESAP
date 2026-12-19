@@ -24,8 +24,8 @@ import {
   CharacterStory,
   PullToReveal,
 } from "@/components/character/detail";
-import type { Locale } from "@/i18n";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
+import type { Locale } from "@/i18n";
 import { I18nProvider } from "@/i18n/client";
 import type { Character } from "@/types/character";
 
