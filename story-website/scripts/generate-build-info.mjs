@@ -13,12 +13,16 @@
 // limitations under the License.
 
 import { execSync } from "child_process";
-import { readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// 确保目标目录存在（git 不跟踪空目录，新 clone / CI checkout 可能没有）
+const outputDir = join(__dirname, "..", "src", "data");
+mkdirSync(outputDir, { recursive: true });
 
 // 获取版本号（从 package.json）
 const packageJsonPath = join(__dirname, "..", "package.json");
