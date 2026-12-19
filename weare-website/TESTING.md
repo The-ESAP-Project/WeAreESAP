@@ -5,14 +5,14 @@
 ## 快速开始
 
 ```bash
-# 运行所有测试（单元测试 + E2E 测试）
-bun test
+# 只运行单元测试（CI 单次模式）
+bun run test:unit:run
 
 # 只运行单元测试
-bun test:unit
+bun run test:unit
 
 # 只运行 E2E 测试
-bun test:e2e
+bun run test:e2e
 ```
 
 ## 单元测试 (Vitest)
@@ -23,23 +23,24 @@ bun test:e2e
 
 ```bash
 # 交互式测试（监听模式，开发时使用）
-bun test:unit
+bun run test:unit
 
 # 运行一次（CI 模式）
-bun test:unit:run
+bun run test:unit:run
 
 # 带 UI 界面的测试
-bun test:unit:ui
+bun run test:unit:ui
 
 # 生成覆盖率报告
-bun test:unit:coverage
+bun run test:unit:coverage
 ```
 
 ### 单元测试文件位置
 
-- `lib/__tests__/data-loader.test.ts` - 数据加载工具测试
-- `lib/__tests__/relationship-parser.test.ts` - 关系解析器测试
-- `lib/__tests__/graph-layout.test.ts` - 图布局算法测试
+- `src/lib/__tests__/data-loader.test.ts` - 数据加载工具测试
+- `src/lib/__tests__/relationship-parser.test.ts` - 关系解析器测试
+- `src/lib/__tests__/graph-layout.test.ts` - 图布局算法测试
+- `src/lib/__tests__/logger.test.ts` - 日志工具测试
 
 ## 端到端测试 (Playwright)
 
@@ -49,13 +50,13 @@ E2E 测试用于测试完整的用户交互流程。
 
 ```bash
 # 运行所有 E2E 测试
-bun test:e2e
+bun run test:e2e
 
 # 带 UI 界面运行
-bun test:e2e:ui
+bun run test:e2e:ui
 
 # 调试模式
-bun test:e2e:debug
+bun run test:e2e:debug
 ```
 
 ### E2E 测试文件位置
@@ -73,7 +74,7 @@ bun test:e2e:debug
 sudo apt-get install libgbm1
 
 # 或使用 Playwright 的自动安装
-sudo bunx playwright install-deps
+sudo bun run exec playwright install-deps
 ```
 
 ## 测试覆盖率
@@ -93,11 +94,11 @@ sudo bunx playwright install-deps
 
 ```bash
 # 运行所有测试
-bun test
+bun run test
 
 # 或分别运行
-bun test:unit:run    # 单元测试（快速）
-bun test:e2e         # E2E 测试（需要浏览器环境）
+bun run test:unit:run    # 单元测试（快速）
+bun run test:e2e         # E2E 测试（需要浏览器环境）
 ```
 
 ## 编写新测试
