@@ -33,7 +33,7 @@ bun run blur:generate     # Regenerate blur placeholders for images
 bun run sitemap:generate  # Regenerate sitemap
 ```
 
-Run a single unit test: `pnpm vitest run lib/__tests__/path/to/test.ts`
+Run a single unit test: `bunx vitest run lib/__tests__/path/to/test.ts`
 
 ### Tech Stack
 
