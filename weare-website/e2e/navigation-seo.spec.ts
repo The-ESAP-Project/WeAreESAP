@@ -58,7 +58,9 @@ test.describe("导航和 SEO", () => {
       await navigateAndWait(page, ROUTES.CHARACTERS);
 
       // 记录滚动位置和页面状态
-      await page.evaluate(() => window.scrollTo(0, 500));
+      await page.evaluate(() =>
+        window.scrollTo({ top: 500, behavior: "instant" })
+      );
       await page.waitForTimeout(300);
 
       await page.evaluate(() => window.scrollY);
@@ -263,7 +265,7 @@ test.describe("导航和 SEO", () => {
       await navigateAndWait(page, ROUTES.HOME);
 
       // 执行硬刷新（模拟 Ctrl+Shift+R）
-      await page.reload({ waitUntil: "networkidle" });
+      await page.reload({ waitUntil: "load" });
       await waitForPageStable(page);
 
       // 验证页面正常加载

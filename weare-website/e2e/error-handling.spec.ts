@@ -157,7 +157,8 @@ test.describe("错误处理", () => {
           pageContent?.includes("错误") ||
           pageContent?.includes("未找到") ||
           pageContent?.includes("Error") ||
-          pageContent?.includes("Not Found");
+          pageContent?.includes("Not Found") ||
+          pageContent?.includes("404");
 
         const url = page.url();
         const isHandled = hasError || !url.includes(invalidId);

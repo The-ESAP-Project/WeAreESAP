@@ -32,12 +32,26 @@ test.describe("主题切换和国际化", () => {
 
   test.describe("主题切换", () => {
     test("主题切换按钮应该正确显示", async ({ page }) => {
-      // 检查主题切换按钮是否存在
       const themeButton = page.getByRole("button", { name: /theme|主题/i });
-      await expect(themeButton).toBeVisible();
+      // 等 island hydrate(SSR 后 aria-label 短暂是"加载中");5s 不出现即移动端
+      const desktopReady = await themeButton
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (desktopReady) {
+        await expect(themeButton).toBeVisible();
+        await expect(themeButton).toBeEnabled();
+        return;
+      }
 
-      // 验证按钮可点击
-      await expect(themeButton).toBeEnabled();
+      // 移动端:桌面按钮 display:none,断言菜单内的主题控件可用
+      await page.locator('[data-testid="mobile-menu-button"]').click();
+      const mobileThemeButton = page
+        .locator('[data-testid="mobile-menu"]')
+        .getByRole("button", { name: /主题/i });
+      await expect(mobileThemeButton).toBeVisible();
+      await expect(mobileThemeButton).toBeEnabled();
+      await page.locator('[data-testid="mobile-menu-button"]').click();
     });
 
     test("切换到暗色主题，页面样式应该改变", async ({ page }) => {
@@ -137,14 +151,32 @@ test.describe("主题切换和国际化", () => {
 
   test.describe("语言切换", () => {
     test("语言切换器应该显示当前语言", async ({ page }) => {
-      // 检查语言切换按钮是否存在
       const languageButton = page.getByRole("button", {
         name: /language|语言/i,
       });
-      await expect(languageButton).toBeVisible();
+      const desktopReady = await languageButton
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (desktopReady) {
+        await expect(languageButton).toBeVisible();
+        await expect(languageButton).toBeEnabled();
+        return;
+      }
 
-      // 验证按钮可点击
-      await expect(languageButton).toBeEnabled();
+      // 移动端:菜单内应有三个语言按钮
+      await page.locator('[data-testid="mobile-menu-button"]').click();
+      const menu = page.locator('[data-testid="mobile-menu"]');
+      await expect(
+        menu.getByRole("button", { name: "中", exact: true })
+      ).toBeVisible();
+      await expect(
+        menu.getByRole("button", { name: "EN", exact: true })
+      ).toBeVisible();
+      await expect(
+        menu.getByRole("button", { name: "日", exact: true })
+      ).toBeVisible();
+      await page.locator('[data-testid="mobile-menu-button"]').click();
     });
 
     test("切换到英文，内容应该翻译正确", async ({ page }) => {

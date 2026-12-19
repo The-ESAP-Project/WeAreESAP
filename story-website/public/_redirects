@@ -1,0 +1,7 @@
+# Legacy feed URLs from next.config.ts redirects().
+/rss /rss.xml 301
+/atom /atom.xml 301
+/en/rss /en/rss.xml 301
+/ja/rss /ja/rss.xml 301
+/en/atom /en/atom.xml 301
+/ja/atom /ja/atom.xml 301

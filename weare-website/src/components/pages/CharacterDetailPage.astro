@@ -1,0 +1,82 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { CharacterDetailIsland } from "@/components/pages/CharacterDetailIsland";
+import { PersonJsonLd } from "@/components/seo/PersonJsonLd";
+import { createTranslator, getMessages, type Locale } from "@/i18n";
+import { DEFAULT_IMAGES, SITE_CONFIG } from "@/lib/constants";
+import { loadJsonFile } from "@/lib/data-loader";
+import { buildAlternates } from "@/lib/metadata";
+import type { Character } from "@/types/character";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  basePath: string;
+  id: string;
+}
+
+const { locale, pathname, basePath, id } = Astro.props;
+
+const t = createTranslator(locale, "characters");
+const character = await loadJsonFile<Character>(
+  ["data", "characters"],
+  `${id}.json`,
+  locale
+);
+
+// getStaticPaths 只为存在的 id 生成页面;防御性兜底走 404
+if (!character) {
+  return Astro.redirect("/404");
+}
+
+const characterTitle = `${character.name} (${character.code}) - ${SITE_CONFIG.siteName}`;
+const characterDesc = `${character.description} - ${character.quote}`;
+const characterImage = character.backgroundImage || DEFAULT_IMAGES.homepage;
+const alternates = buildAlternates(locale, basePath);
+
+// 动态生成角色专属 keywords（纯角色词）
+const keywords = [
+  ...new Set(
+    [character.name, character.code, character.role, ...(character.keywords || [])].filter(
+      Boolean
+    )
+  ),
+];
+
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  pathname={pathname}
+  basePath={basePath}
+  title={characterTitle}
+  description={characterDesc}
+  keywords={keywords}
+  ogImage={characterImage}
+  ogType="profile"
+  ogImageAlt={`${character.name} - ${t("metadata.profileAlt")}`}
+  languages={alternates.languages}
+>
+  <!-- JSON-LD 为构建时静态渲染(无 client: 指令,零 JS) -->
+  <PersonJsonLd character={character} locale={locale} />
+  <CharacterDetailIsland
+    client:load
+    locale={locale}
+    messages={messages}
+    character={character}
+  />
+</BaseLayout>

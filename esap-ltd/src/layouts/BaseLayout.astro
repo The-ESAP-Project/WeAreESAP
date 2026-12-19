@@ -1,0 +1,133 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "../styles/globals.css";
+import { Footer } from "@/components/layout/Footer";
+import { Navigation } from "@/components/layout/Navigation";
+import buildInfo from "@/data/build-info.json";
+import { createTranslator, type Locale, locales, localePaths } from "@/i18n";
+import { SITE_CONFIG } from "@/lib/constants";
+
+interface Props {
+  locale: Locale;
+  /** URL path of the page currently rendered, e.g. "/" or "/en/about". */
+  pathname: string;
+  /** Page title without the site suffix; defaults to the global metadata. */
+  title?: string;
+  description?: string;
+}
+
+const { locale, pathname, title, description } = Astro.props;
+
+const common = createTranslator(locale, "common");
+
+const fullTitle =
+  title ?? `${common("metadata.title")} - ${common("metadata.subtitle")}`;
+const metaDescription = description ?? common("metadata.description");
+const rawKeywords = common.raw("metadata.keywords");
+const keywords = Array.isArray(rawKeywords) ? (rawKeywords as string[]) : [];
+const pageUrl = new URL(pathname, SITE_CONFIG.baseUrl);
+
+const navLabels = {
+  home: common("navigation.home"),
+  about: common("navigation.about"),
+  products: common("navigation.products"),
+  contact: common("navigation.contact"),
+  menu: common("navigation.menu"),
+  language: common("navigation.language"),
+  theme: common("navigation.theme"),
+};
+
+const footerLabels = {
+  copyright: common("footer.copyright"),
+  licenseCode: common("footer.licenseCode"),
+  licenseContent: common("footer.licenseContent"),
+  licenseBrand: common("footer.licenseBrand"),
+  projects: common("footer.projects"),
+  weareWebsite: common("footer.weareWebsite"),
+  storyWebsite: common("footer.storyWebsite"),
+  social: common("footer.social"),
+  github: common("footer.github"),
+};
+
+const paths = localePaths(pathname);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {keywords.length > 0 && (
+      <meta name="keywords" content={keywords.join(", ")} />
+    )}
+    <meta name="author" content="AptS:1547, AptS:1548" />
+    <meta name="generator" content={Astro.generator} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_CONFIG.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={pageUrl.href} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <link rel="canonical" href={pageUrl.href} />
+
+    <!-- Set the theme class before first paint; same storage key and
+         behavior as next-themes (attribute="class", defaultTheme="system"). -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var systemDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches;
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : systemDark
+                ? "dark"
+                : "light";
+          document.documentElement.classList.remove("light", "dark");
+          document.documentElement.classList.add(theme);
+        } catch (e) {}
+      })();
+    </script>
+
+    <noscript>
+      <style>
+        [style*="opacity: 0"] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="antialiased">
+    <Navigation
+      client:load
+      locale={locale}
+      localePaths={paths}
+      pathname={pathname}
+      labels={navLabels}
+    />
+    <main class="min-h-screen">
+      <slot />
+    </main>
+    <Footer client:visible labels={footerLabels} version={buildInfo.version} />
+  </body>
+</html>

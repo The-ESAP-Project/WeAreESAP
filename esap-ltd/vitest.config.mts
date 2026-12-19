@@ -8,11 +8,11 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     include: ["**/__tests__/**/*.{test,spec}.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "out", "dist"],
+    exclude: ["node_modules", "dist", ".astro", "out"],
   },
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
 });

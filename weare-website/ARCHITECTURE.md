@@ -33,24 +33,24 @@ WeAreESAP 是一个科幻世界观创作企划的官方网站，讲述仿生人�
 
 ### 核心框架
 
-| 技术             | 版本   | 用途                        |
-| ---------------- | ------ | --------------------------- |
-| **Next.js**      | 16.0.1 | React 框架，使用 App Router |
-| **React**        | 19.2.0 | UI 库                       |
-| **TypeScript**   | 5.x    | 类型安全                    |
-| **Tailwind CSS** | 4.x    | 原子化 CSS 框架             |
+| 技术             | 版本   | 用途                     |
+| ---------------- | ------ | ------------------------ |
+| **Astro**        | 7.x    | 静态站框架，islands 架构 |
+| **React**        | 19.3.0 | 交互 island 组件         |
+| **TypeScript**   | 5.x    | 类型安全                 |
+| **Tailwind CSS** | 4.x    | 原子化 CSS 框架          |
 
 ### 功能库
 
-| 技术                        | 用途           |
-| --------------------------- | -------------- |
-| **next-intl**               | 国际化（i18n） |
-| **framer-motion**           | 动画和过渡效果 |
-| **next-themes**             | 主题切换       |
-| **reactflow**               | 关系图谱可视化 |
-| **elkjs**                   | 图布局算法     |
-| **@tanstack/react-virtual** | 虚拟滚动       |
-| **pangu**                   | 中英文排版优化 |
+| 技术                        | 用途                            |
+| --------------------------- | ------------------------------- |
+| **构建时 i18n**             | 国际化（i18n，缺 key 构建失败） |
+| **framer-motion**           | 动画和过渡效果                  |
+| **next-themes**             | 主题切换                        |
+| **reactflow**               | 关系图谱可视化                  |
+| **elkjs**                   | 图布局算法                      |
+| **@tanstack/react-virtual** | 虚拟滚动                        |
+| **pangu**                   | 中英文排版优化                  |
 
 ### 测试工具
 
@@ -66,74 +66,64 @@ WeAreESAP 是一个科幻世界观创作企划的官方网站，讲述仿生人�
 
 ```
 weare-website/
-├── app/                        # Next.js App Router
-│   └── [locale]/              # 国际化路由
-│       ├── page.tsx           # 首页
-│       ├── characters/        # 角色相关页面
-│       ├── tech/              # 技术设定页面
-│       ├── timeline/          # 时间线页面
-│       ├── project/           # 项目介绍
-│       └── join/              # 加入我们
-│
-├── components/                # React 组件
+├── src/
+│   ├── pages/                 # Astro 路由（zh-CN 默认无前缀）
+│   │   ├── en/                # 英文路由（/en）
+│   │   ├── ja/                # 日文路由（/ja）
+│   │   ├── characters/[id].astro  # 角色详情（getStaticPaths 枚举）
+│   │   └── ...
+│   ├── components/            # 页面模板（.astro）与 React island 组件
 │   ├── character/            # 角色相关组件
 │   │   ├── CharacterAccordion.tsx    # 手风琴展示
 │   │   ├── CharacterCard.tsx         # 角色卡片
 │   │   └── detail/                   # 详情页组件
-│   ├── layout/               # 布局组件
-│   │   ├── Navigation.tsx    # 导航栏
-│   │   └── Footer.tsx        # 页脚
+│   ├── layout/               # 布局组件（Navigation island、Footer.astro）
+│   ├── pages/                # 页面 island 与 .astro 页面模板
 │   ├── timeline/             # 时间线组件
 │   ├── tech/                 # 技术设定组件
-│   ├── ui/                   # 通用 UI 组件
-│   └── analytics/            # 性能监控
+│   ├── search/               # 全站搜索（Fuse.js）
+│   ├── ui/                   # 通用 UI 组件（Icon、BlurImage、LocaleLink 等）
+│   └── seo/                  # JSON-LD（构建时静态渲染）
 │
-├── data/                      # JSON 数据存储
-│   ├── characters/           # 角色数据
-│   │   ├── zh-CN/           # 中文数据
-│   │   ├── en/              # 英文数据
-│   │   ├── ja/              # 日文数据
-│   │   └── relations/       # 角色关系
+├── src/data/                  # JSON 数据存储（构建时读取/打包）
+│   ├── characters/           # 角色数据（zh-CN / en / ja / shared / relations）
 │   ├── timeline/            # 时间线数据
 │   ├── tech/                # 技术设定
 │   └── project/             # 项目介绍
 │
-├── lib/                      # 工具函数库
-│   ├── data-loader.ts       # 数据加载工具
-│   ├── relationship-parser.ts  # 关系解析
-│   ├── graph-layout.ts      # 图布局算法
-│   └── utils.ts             # 通用工具
-│
-├── types/                    # TypeScript 类型定义
-├── messages/                 # 国际化翻译文件
-├── i18n/                     # 国际化配置
-├── hooks/                    # 自定义 React Hooks
+├── src/lib/                  # 工具函数库（data-loader、graph-layout 等）
+├── src/i18n/                 # 构建时取词 + 三语 messages JSON
+├── src/hooks/                # 自定义 React Hooks
+├── src/types/                # TypeScript 类型定义
+├── src/layouts/              # BaseLayout（SEO、主题防闪、全局 chrome）
+├── src/styles/               # 全局样式（Tailwind v4）
 ├── e2e/                      # E2E 测试
-└── scripts/                  # 构建脚本
+├── public/                   # 静态资源与 _headers
+└── scripts/                  # 构建脚本（blur 占位符、build-info）
 ```
 
 ---
 
 ## 核心架构
 
-### 1. Next.js App Router 架构
+### 1. Astro 静态站架构
 
-项目使用 Next.js 16 的 App Router，采用 **文件系统路由**：
+项目使用 Astro 文件系统路由，全部页面在构建时预渲染为静态 HTML：
 
 ```
-app/[locale]/
-├── page.tsx                  → /
-├── characters/page.tsx       → /characters
-├── characters/[id]/page.tsx  → /characters/1547
-└── timeline/page.tsx         → /timeline
+src/pages/
+├── index.astro               → /
+├── en/characters.astro       → /en/characters
+├── characters/[id].astro     → /characters/1547（getStaticPaths 枚举）
+└── timeline/index.astro      → /timeline
 ```
 
 **关键特性：**
 
-- ✅ React Server Components (RSC)
-- ✅ 自动代码分割
-- ✅ 流式渲染（Streaming）
-- ✅ 布局嵌套（Nested Layouts）
+- ✅ 构建时全量预渲染（SEO 友好，首屏完整 HTML）
+- ✅ 交互组件以 islands 形式按需 hydrate（`client:load` / `client:visible`）
+- ✅ 页面模板 `.astro` 承担数据加载与 SEO meta（构建时取词）
+- ✅ 详情路由通过 `getStaticPaths` 从 `src/data/<segment>/zh-CN` 枚举 id
 
 ### 2. 数据驱动架构
 
@@ -157,16 +147,17 @@ const characters = await loadJsonFiles<CharacterCardData>(
 
 ### 3. 国际化方案
 
-使用 `next-intl` 实现国际化，配置如下：
+三语 messages JSON 静态 import 进 `src/i18n/index.ts`，构建时取词（缺 key 直接构建失败）：
 
 ```typescript
-// i18n/routing.ts
-export const routing = defineRouting({
-  locales: ["zh-CN", "en", "ja"],
-  defaultLocale: "zh-CN",
-  localePrefix: "as-needed", // 默认 locale 不显示在 URL
-});
+// src/i18n/index.ts
+export const locales = ["zh-CN", "en", "ja"] as const;
+export const defaultLocale: Locale = "zh-CN";
+// createTranslator(locale, namespace)：t / t.raw / t.rich
+// localePath(locale, path)：默认 locale 无前缀
 ```
+
+island 内使用 `src/i18n/client.tsx` 的 `useT`，与原 next-intl 调用形态一致（t / t.raw / t.rich），messages 树由页面 .astro 壳通过 props 传入。
 
 **URL 结构：**
 
@@ -229,9 +220,9 @@ export const routing = defineRouting({
 ### 1. 数据加载流程
 
 ```
-用户请求 /characters
+构建时渲染 /characters
     ↓
-Next.js Server Component
+CharactersPage.astro frontmatter
     ↓
 loadJsonFiles(['data', 'characters'], locale)
     ↓
@@ -246,34 +237,21 @@ loadJsonFiles(['data', 'characters'], locale)
 
 ### 2. 缓存策略
 
-**Next.js unstable_cache：**
+数据在构建时一次性读取（`data-loader.ts`），产物本身就是静态文件，无需运行时缓存。
 
-```typescript
-const getCharacters = unstable_cache(
-  async (locale: string) => {
-    return await loadJsonFiles(["data", "characters"], locale);
-  },
-  ["characters"],
-  {
-    revalidate: 3600, // 1 小时缓存
-    tags: ["characters"],
-  }
-);
-```
+**HTTP 缓存头（`public/_headers`）：**
 
-**HTTP 缓存头：**
-
-- 静态资源：`max-age=31536000, immutable`（1 年）
-- HTML 页面：`public, max-age=0, must-revalidate`
+- `/_astro/*`：`max-age=31536000, immutable`（带内容哈希，1 年）
+- `/assets/images/*`：`max-age=86400` + SWR 1 周
 
 ### 3. 国际化回退机制
 
 ```
 请求 /en/characters
     ↓
-检查 data/characters/en/ 是否存在
+检查 src/data/characters/en/ 是否存在
     ↓ 不存在
-回退到 data/characters/zh-CN/
+回退到 src/data/characters/zh-CN/
     ↓
 返回中文数据
 ```
@@ -286,25 +264,23 @@ const getCharacters = unstable_cache(
 
 **技术：**
 
-- Next.js Image 组件
+- `BlurImage` 组件（`src/components/ui/BlurImage.tsx`，next/image 用法的等价替换）
 - AVIF / WebP 格式
-- 响应式尺寸
-- 懒加载
+- 懒加载（默认 `loading="lazy"`，首屏 `priority`）
 - 模糊占位符（Blur Placeholder）
 
 **实现：**
 
 ```typescript
-<Image
+<BlurImage
   src={character.backgroundImage}
   alt={character.name}
   fill
-  sizes="(max-width: 640px) 100vw, ..."
-  loading="lazy"
-  placeholder="blur"
-  blurDataURL={getBlurDataURL(character.backgroundImage)}
+  priority={priority}
 />
 ```
+
+图片位于 `public/`，静态站按原样分发（无运行时优化）；blur 底图由 prebuild 脚本从 plaiceholder 生成到 `src/data/blur-placeholders.json`。
 
 ### 2. 虚拟滚动
 
@@ -328,17 +304,8 @@ const virtualizer = useVirtualizer({
 
 **自动分割：**
 
-- Next.js 自动按页面分割代码
-- 动态导入（Dynamic Import）懒加载组件
-
-**示例：**
-
-```typescript
-const RelationshipGraph = dynamic(
-  () => import("@/components/character/RelationshipGraph"),
-  { ssr: false }
-);
-```
+- Astro 按 island 入口分割代码（每页一个页面 island + SiteChrome/ScrollToTop）
+- 关系图谱等重组件随页面 island 一起构建，不单独懒加载
 
 ### 4. React 性能优化
 
@@ -381,7 +348,7 @@ initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
 
 1. **创建角色数据文件**
 
-在 `data/characters/zh-CN/` 目录下创建 `{id}.json`：
+在 `src/data/characters/zh-CN/` 目录下创建 `{id}.json`：
 
 ```json
 {
@@ -400,11 +367,11 @@ initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
 
 2. **添加翻译**
 
-复制文件到 `data/characters/en/` 和 `data/characters/ja/`，翻译内容。
+复制文件到 `src/data/characters/en/` 和 `src/data/characters/ja/`，翻译内容。
 
 3. **（可选）添加关系数据**
 
-在 `data/characters/relations/` 创建 `{id}.json`：
+在 `src/data/characters/relations/` 创建 `{id}.json`：
 
 ```json
 {
@@ -427,27 +394,29 @@ initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
 5. **重新构建**
 
 ```bash
-pnpm build
+bun run build
 ```
 
 ### 2. 如何添加新页面
 
 **步骤：**
 
-1. **创建页面文件**
+1. **创建页面模板与路由**
 
-在 `app/[locale]/` 下创建新目录：
+在 `src/components/pages/` 创建 `NewPage.astro`（数据加载 + SEO meta + island），然后在三个 locale 目录下创建路由薄壳：
 
-```typescript
-// app/[locale]/new-page/page.tsx
-export default function NewPage() {
-  return <div>新页面</div>
-}
+```astro
+---
+// src/pages/new-page.astro（en/ja 目录各放一份）
+import NewPage from "@/components/pages/NewPage.astro";
+---
+
+<NewPage locale="zh-CN" pathname="/new-page" basePath="/new-page" />
 ```
 
 2. **添加导航链接**
 
-编辑 `components/layout/Navigation.tsx`：
+编辑 `src/components/layout/Navigation.tsx`：
 
 ```typescript
 const navLinks = [
@@ -458,7 +427,7 @@ const navLinks = [
 
 3. **添加翻译**
 
-在 `messages/zh-CN/common.json` 中添加：
+在 `src/i18n/messages/zh-CN/common.json` 中添加：
 
 ```json
 {
@@ -470,40 +439,31 @@ const navLinks = [
 
 4. **（可选）添加元数据**
 
-```typescript
-export const metadata: Metadata = {
-  title: "新页面 - We Are ESAP",
-  description: "页面描述",
-};
-```
+页面模板 frontmatter 里用 `createTranslator(locale, "common.metadata")` 生成 title/description 传给 `BaseLayout`。
 
 ### 3. 如何添加新语言
 
 **步骤：**
 
-1. **更新路由配置**
+1. **更新 locale 列表**
 
-编辑 `i18n/routing.ts`：
-
-```typescript
-export const routing = defineRouting({
-  locales: ["zh-CN", "en", "ja", "ko"], // 添加韩语
-  defaultLocale: "zh-CN",
-  localePrefix: "as-needed",
-});
-```
+编辑 `src/i18n/index.ts`：`locales` 加入 `"ko"`，为每个 namespace 增加 ko 的静态 import。
 
 2. **创建翻译文件**
 
-复制 `messages/zh-CN/` 到 `messages/ko/`，翻译所有内容。
+复制 `src/i18n/messages/zh-CN/` 到 `src/i18n/messages/ko/`，翻译所有内容。
 
 3. **创建数据文件**
 
-复制 `data/characters/zh-CN/` 到 `data/characters/ko/`，翻译角色数据。
+复制 `src/data/characters/zh-CN/` 到 `src/data/characters/ko/`，翻译角色数据（tech/organizations/timeline/project 同理）。
 
-4. **更新语言切换器**
+4. **创建 ko 路由目录**
 
-编辑 `components/ui/LanguageSwitcher.tsx`，添加新语言选项。
+复制 `src/pages/en/` 为 `src/pages/ko/`，薄壳里的 locale 改为 `"ko"`。
+
+5. **更新语言切换器**
+
+编辑 `src/components/layout/Navigation.tsx` 的 locale 名称映射。`LanguageSwitcher` 组件本身是回调 props 设计，零改动。
 
 ### 4. 如何添加新的时间线事件
 
@@ -511,7 +471,7 @@ export const routing = defineRouting({
 
 1. **编辑时间线数据**
 
-在 `data/timeline/zh-CN/` 下找到对应年份的文件（如 `2025.json`）：
+在 `src/data/timeline/zh-CN/` 下找到对应年份的文件（如 `2025.json`）：
 
 ```json
 {
@@ -535,7 +495,7 @@ export const routing = defineRouting({
 3. **重新构建**
 
 ```bash
-pnpm build
+bun run build
 ```
 
 ---
@@ -553,9 +513,9 @@ pnpm build
 **运行测试：**
 
 ```bash
-pnpm test              # 交互式
-pnpm test:run          # CI 模式
-pnpm test:coverage     # 覆盖率报告
+bun run test:unit         # 交互式
+bun run test:unit:run     # CI 模式
+bun run test:unit:coverage # 覆盖率报告
 ```
 
 ### E2E 测试（Playwright）
@@ -569,8 +529,8 @@ pnpm test:coverage     # 覆盖率报告
 **运行测试：**
 
 ```bash
-pnpm test:e2e         # 运行 E2E 测试
-pnpm test:e2e:ui      # UI 模式
+bun run test:e2e      # 运行 E2E 测试（build + astro preview + Playwright）
+bun run test:e2e:ui   # UI 模式
 ```
 
 ---
@@ -579,24 +539,20 @@ pnpm test:e2e:ui      # UI 模式
 
 ### 1. 内容安全策略（CSP）
 
-配置在 `next.config.ts` 中：
+配置在 `public/_headers`（由 Cloudflare Workers 静态资产下发）：
 
-```typescript
-headers: {
-  'Content-Security-Policy': "default-src 'self'; ...",
-  'X-Frame-Options': 'DENY',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-}
+```
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; ...
+X-Frame-Options: SAMEORIGIN
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
 ```
 
-### 2. Docker 安全
+### 2. 静态站安全
 
-**最小化镜像：**
-
-- 使用 `distroless` 基础镜像
-- 非 root 用户运行
-- 多阶段构建
+- 线上没有 Node 运行时，攻击面只剩静态资产
+- `/_astro/*` 内容哈希文件名，immutable 缓存
+- 404 页 `noindex`，robots.txt 指向 sitemap
 
 ---
 
@@ -605,17 +561,17 @@ headers: {
 ### 构建
 
 ```bash
-pnpm build
+bun run build
 ```
 
 **输出：**
 
-- `.next/` - Next.js 构建产物
-- `.next/standalone/` - 独立部署包（Docker）
+- `dist/` - Astro 纯静态产物（HTML + `_astro/` 哈希资源）
+- `dist/sitemap-index.xml` - 三语 sitemap（hreflang alternates）
 
-### Docker 部署
+### Cloudflare Workers 部署
 
-构建和运行要求 Node.js 24.22.1 或更新的 24.x 安全版本；完整说明见[部署指南](../docs/DEPLOYMENT.md)。
+`wrangler.jsonc` 声明静态资产目录与 404 处理；安全头与缓存规则在 `public/_headers`。完整说明见[部署指南](../docs/DEPLOYMENT.md)。本地验证：`bunx wrangler dev`（直接 serve `dist/`）。
 
 ```bash
 # 在仓库根目录运行
@@ -629,7 +585,13 @@ Docker 容器包含健康检查：
 
 ```yaml
 healthcheck:
-  test: ["CMD", "/nodejs/bin/node", "-e", "require('http').get('http://127.0.0.1:3000/', (r) => { process.exit(r.statusCode === 200 ? 0 : 1) })"]
+  test:
+    [
+      "CMD",
+      "/nodejs/bin/node",
+      "-e",
+      "require('http').get('http://127.0.0.1:3000/', (r) => { process.exit(r.statusCode === 200 ? 0 : 1) })",
+    ]
   interval: 30s
   timeout: 10s
   retries: 3

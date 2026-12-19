@@ -1,0 +1,202 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/Icon";
+import buildInfo from "@/data/build-info.json";
+import { createTranslator, type Locale } from "@/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale, "common");
+const currentYear = new Date().getFullYear();
+
+// 根据语言生成许可证链接
+const licenseUrl = (() => {
+  switch (locale) {
+    case "zh-CN":
+      return "https://creativecommons.org/licenses/by/4.0/deed.zh-hans";
+    case "ja":
+      return "https://creativecommons.org/licenses/by/4.0/deed.ja";
+    default:
+      return "https://creativecommons.org/licenses/by/4.0/";
+  }
+})();
+
+// 社交平台链接
+const socialLinks = [
+  {
+    name: "GitHub",
+    href: "https://github.com/The-ESAP-Project/WeAreESAP/tree/master/weare-website",
+    icon: "Github",
+  },
+  {
+    name: t("footer.storyWebsite"),
+    href: "https://story.esaps.net/",
+    icon: "BookOpen",
+  },
+  {
+    name: t("footer.website"),
+    href: "https://www.esaps.net/",
+    icon: "Globe",
+  },
+] as const;
+---
+
+<footer class="bg-background border-t border-border">
+  <!-- ESAP三色渐变装饰线 -->
+  <div class="h-1 bg-gradient-to-r from-esap-yellow via-esap-pink to-esap-blue"></div>
+
+  <!-- 移动端极简版 -->
+  <div class="md:hidden px-4 py-4">
+    <div class="max-w-7xl mx-auto space-y-4">
+      <!-- Logo + 项目名 -->
+      <div class="flex items-center justify-center gap-3">
+        <img
+          src="/favicon.ico"
+          alt="ESAP Logo"
+          width="28"
+          height="28"
+          class="flex-shrink-0"
+        />
+        <span class="font-bold text-base text-foreground">
+          {t("footer.projectName")}
+        </span>
+      </div>
+
+      <!-- 标语 -->
+      <p class="text-xs text-muted-foreground text-center italic">
+        "{t("footer.quote")}"
+      </p>
+
+      <!-- 社交图标（横向排列） -->
+      <div class="flex items-center justify-center gap-4">
+        {socialLinks.map((link) => (
+          <div>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:scale-110 hover:rotate-6 transition-all duration-300"
+              aria-label={link.name}
+            >
+              <Icon name={link.icon as IconName} size={20} class="text-foreground" />
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <!-- 版权声明 -->
+      <p class="text-center text-xs text-muted-foreground pt-2">
+        © 2021-{currentYear} <strong>{t("footer.projectName")}</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- 桌面端完整版 -->
+  <div class="hidden md:block px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+    <div class="max-w-7xl mx-auto">
+      <!-- 3栏布局 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
+        <!-- 左栏：Logo + 项目简介 -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <img
+              src="/favicon.ico"
+              alt="ESAP Logo"
+              width="32"
+              height="32"
+              class="flex-shrink-0"
+            />
+            <span class="font-bold text-lg text-foreground">
+              {t("footer.projectName")}
+            </span>
+          </div>
+          <p class="text-sm text-muted-foreground italic">
+            "{t("footer.quote")}"
+          </p>
+          <p class="text-xs text-muted-foreground pt-2">
+            © 2021-{currentYear} <strong>{t("footer.projectName")}</strong>
+            <br />
+            {t("footer.allRightsReserved")}
+          </p>
+        </div>
+
+        <!-- 中栏：社交平台（2列网格） -->
+        <div class="space-y-3">
+          <h3 class="font-semibold text-foreground text-sm">
+            {t("footer.social")}
+          </h3>
+          <div class="grid grid-cols-2 gap-3">
+            {socialLinks.map((link) => (
+              <div>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2 text-sm text-muted-foreground hover:text-esap-blue hover:translate-x-1 transition-all duration-300 group"
+                >
+                  <Icon
+                    name={link.icon as IconName}
+                    size={16}
+                    class="text-foreground group-hover:text-esap-blue group-hover:scale-110 group-hover:rotate-3 transition-all"
+                  />
+                  <span class="text-xs">{link.name}</span>
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 右栏：关于项目 -->
+        <div class="space-y-3">
+          <h3 class="font-semibold text-foreground text-sm">
+            {t("footer.about")}
+          </h3>
+          <div class="space-y-2 text-xs text-muted-foreground">
+            <p>
+              {t("footer.developedBy")} {t("footer.developers")}
+              {t("footer.developed")}
+            </p>
+            <p>
+              {t("footer.license")}
+              <a
+                href={licenseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-esap-blue hover:underline transition-colors"
+              >
+                {t("footer.licenseName")}
+              </a>
+              {t("footer.licenseText")}
+            </p>
+            <div class="pt-2 space-y-1">
+              <p class="flex gap-2">
+                <span class="min-w-[3rem]">{t("footer.version")}</span>
+                <span>{buildInfo.version}</span>
+              </p>
+              <p class="flex gap-2">
+                <span class="min-w-[3rem]">{t("footer.updated")}</span>
+                <span>{buildInfo.lastUpdated}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,7 +1,6 @@
 {
   "name": "weareesap-monorepo",
   "private": true,
-  "packageManager": "pnpm@12.4.1",
   "workspaces": [
     "packages/*",
     "weare-website",
@@ -10,5 +9,24 @@
   ],
   "engines": {
     "node": ">=24.22.1 <25"
-  }
+  },
+  "overrides": {
+    "baseline-browser-mapping": "2.11.22",
+    "css-what": "8.1.0",
+    "nanoid": "3.3.19",
+    "next": "16.5.3",
+    "postcss": "8.5.23",
+    "undici": "7.30.1",
+    "sharp": "0.35.5",
+    "source-map-js": "1.2.2",
+    "vite": "8.4.4"
+  },
+  "minimumReleaseAge": 86400,
+  "trustedDependencies": [
+    "@parcel/watcher",
+    "@swc/core",
+    "esbuild",
+    "sharp",
+    "workerd"
+  ]
 }

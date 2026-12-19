@@ -68,7 +68,7 @@ export class CharacterListPage {
    * 包括：网络请求完成、DOM 加载、动画完成
    */
   async waitForPageLoad(): Promise<void> {
-    await this.page.waitForLoadState("networkidle");
+    await this.page.waitForLoadState("load");
     await this.page.waitForLoadState("domcontentloaded");
 
     // 等待角色卡片加载完成（移动端和桌面端都有）

@@ -1,0 +1,49 @@
+---
+// Copyright 2021-2026 The ESAP Project
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import { StoryLanding } from "@/components/pages/StoryLanding";
+import { createTranslator, islandMessages, type Locale } from "@/i18n";
+import { loadChapter, loadStory } from "@/lib/story-loader";
+import type { Chapter } from "@/types/chapter";
+import type { Story } from "@/types/story";
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+
+const story = await loadStory(slug, locale);
+if (!story) {
+  throw new Error(`Story not found for static build: ${slug} (${locale})`);
+}
+
+const chapters = await Promise.all(
+  story.chapterOrder.map((chId) => loadChapter(slug, chId, locale))
+);
+const chapterTitles: Record<string, string> = Object.fromEntries(
+  chapters
+    .filter((ch): ch is Chapter => ch !== null)
+    .map((ch) => [ch.id, ch.title])
+);
+---
+
+<StoryLanding
+  client:visible
+  locale={locale}
+  messages={islandMessages(locale, "stories")}
+  story={story}
+  chapterTitles={chapterTitles}
+/>
