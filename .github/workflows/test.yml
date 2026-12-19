@@ -22,6 +22,11 @@ on:
       - 'bun.lock'
       - '.github/workflows/test.yml'
 
+concurrency:
+  # Same ref (branch or PR): a newer run supersedes the one still running.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Lint & Format Check
