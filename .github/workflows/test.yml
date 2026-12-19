@@ -22,6 +22,11 @@ on:
       - 'bun.lock'
       - '.github/workflows/test.yml'
 
+concurrency:
+  # Same ref (branch or PR): a newer run supersedes the one still running.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Lint & Format Check
@@ -104,11 +109,7 @@ jobs:
           NODE_ENV: production
       - name: Check production build output
         run: |
-          if [ '${{ matrix.site }}' = 'weare-website' ] || [ '${{ matrix.site }}' = 'esap-ltd' ]; then
-            test -f '${{ matrix.site }}/dist/index.html'
-          else
-            test -f '${{ matrix.site }}/.next/standalone/${{ matrix.site }}/server.js'
-          fi
+          test -f '${{ matrix.site }}/dist/index.html'
 
   all-tests-passed:
     name: All Tests Passed

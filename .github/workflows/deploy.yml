@@ -5,6 +5,8 @@ on:
     branches: [master]
     paths:
       - 'esap-ltd/**'
+      - 'story-website/**'
+      - 'weare-website/**'
       - 'packages/**'
       - 'package.json'
       - 'bun.lock'
@@ -16,13 +18,17 @@ permissions:
   contents: read
 
 concurrency:
-  group: esap-ltd-cloudflare-deploy
+  group: cloudflare-deploy
   cancel-in-progress: false
 
 jobs:
-  deploy-esap-ltd:
-    name: Deploy esap.ltd (Cloudflare Workers)
+  deploy:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [esap-ltd, story-website, weare-website]
+    name: Deploy ${{ matrix.site }} (Cloudflare Workers)
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -37,20 +43,20 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build esap-ltd
-        run: bun --cwd esap-ltd run build
+      - name: Build ${{ matrix.site }}
+        run: bun --cwd ${{ matrix.site }} run build
 
       - name: Check build output
-        run: test -f esap-ltd/dist/index.html
+        run: test -f '${{ matrix.site }}/dist/index.html'
 
       # The API token only needs "Workers Scripts: Edit" on the account.
-      # DNS/custom-domain binding is done manually in the dashboard; the
-      # worker is reachable at esap-ltd.<account>.workers.dev right after
-      # this step.
+      # DNS/custom-domain binding is done manually in the dashboard; each
+      # worker is reachable at <name>.<account>.workers.dev right after
+      # this step (esap-ltd / esap-stories).
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: esap-ltd
+          workingDirectory: ${{ matrix.site }}
           command: deploy

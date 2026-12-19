@@ -1,6 +1,6 @@
 # ESAP Stories | 逃离计划故事站
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
+[![Astro](https://img.shields.io/badge/Astro-7-ff5d01)](https://astro.build/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 支持交互式叙事的科幻故事阅读平台。
@@ -21,9 +21,9 @@
 
 | 分类     | 技术                                    |
 | -------- | --------------------------------------- |
-| 框架     | Next.js 16 (App Router, Standalone)     |
-| UI       | React 19, Tailwind CSS 4, Framer Motion |
-| 国际化   | next-intl v4                            |
+| 框架     | Astro 7（纯静态输出）+ React 19 islands |
+| UI       | Tailwind CSS 4, Framer Motion           |
+| 国际化   | 构建时取词（缺 key 构建失败）           |
 | 搜索     | Fuse.js                                 |
 | 代码质量 | Biome (lint + format), TypeScript       |
 | 测试     | Vitest                                  |
@@ -31,42 +31,39 @@
 
 ## 开发
 
-需要 Node.js **24.22.1 或更新的 24.x 安全版本**和 **pnpm 12.4.1**。在仓库根目录先运行 `nvm install && nvm use`、`corepack enable`、`pnpm install --frozen-lockfile`，然后：
+需要 Node.js **24.22.1 或更新的 24.x 安全版本**和 **bun 1.4+**。在仓库根目录先运行 `bun install --frozen-lockfile`，然后：
 
 ```bash
 cd story-website
 
-pnpm dev              # 启动开发服务器
-pnpm run build        # 生产构建
-pnpm run lint         # 代码检查
-pnpm run lint:fix     # 自动修复
-pnpm run format       # 格式化
-pnpm run test:unit    # 单元测试 (watch)
-pnpm run test:unit:run # 单元测试 (CI)
+bun dev               # 启动开发服务器 (http://localhost:3001)
+bun run build         # 生产构建 → dist/
+bun run lint          # 代码检查
+bun run lint:fix      # 自动修复
+bun run format        # 格式化
+bun run test:unit     # 单元测试 (watch)
+bun run test:unit:run # 单元测试 (CI)
+bun run deploy        # wrangler deploy（需要 Cloudflare 凭据）
 ```
 
 ## 项目结构
 
 ```
-app/[locale]/
-  stories/              故事列表
+src/pages/              路由薄壳（zh-CN 默认无前缀，en/、ja/ 按语言前缀）
   stories/[slug]/       故事详情
-  stories/[slug]/[chapterId]/   章节阅读
+  stories/[slug]/[chapterId]/   章节阅读（含视角变体）
   stories/[slug]/explore/[sceneId]/  场景探索
-  characters/           角色页
+  characters/[id]/      角色页
+  rss.xml / atom.xml    RSS / Atom 订阅（每语言一份）
+  sitemap.xml.ts        hreflang 站点地图
 
-components/
-  layout/               导航、Footer、滚动按钮
-  reader/               阅读器及内容块渲染
-  search/               搜索组件
-  ui/                   通用 UI 组件
+src/components/pages/   页面模板与 React islands（阅读器、列表、探索）
+src/i18n/               构建时取词 + 客户端 island 词表注入
+src/lib/                数据加载、分支解析、解锁引擎、阅读状态
 
 data/stories/
   shared/               语言无关数据 (注册表、结构元数据)
   zh-CN/ en/ ja/        各语言故事内容
-
-lib/                    数据加载、分支解析、解锁引擎、阅读状态
-types/                  TypeScript 类型定义
 ```
 
 ## 许可证

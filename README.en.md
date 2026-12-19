@@ -53,7 +53,7 @@ bun run test:e2e     # E2E tests
 
 ```
 WeAreESAP/
-├── weare-website/            # Astro static site (character archive, weare.esaps.net, hosted on Cloudflare Workers)
+├── weare-website/            # Astro static site (character archive, weare.esaps.net, served by Cloudflare Workers)
 │   ├── src/pages/            # Routes (zh-CN default without prefix, en/ ja/ prefixed)
 │   ├── src/components/       # Page templates (.astro) and React island components
 │   ├── src/i18n/             # Build-time translations + three-locale message JSON
@@ -64,7 +64,7 @@ WeAreESAP/
 │   ├── src/types/            # TypeScript type definitions
 │   ├── e2e/                  # Playwright E2E tests
 │   └── public/               # Static assets and _headers
-├── story-website/            # Next.js project (interactive stories, story.esaps.net)
+├── story-website/            # Astro static site (interactive stories, story.esaps.net, served by Cloudflare Workers)
 ├── esap-ltd/                 # Astro static site (studio homepage esap.ltd, served by Cloudflare Workers)
 ├── packages/shared-ui/       # Shared React animation components
 ├── docs/                     # Worldbuilding documents

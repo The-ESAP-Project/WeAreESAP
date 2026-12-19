@@ -64,7 +64,7 @@ WeAreESAP/
 │   ├── src/types/            # TypeScript 类型定义
 │   ├── e2e/                  # Playwright E2E 测试
 │   └── public/               # 静态资源与 _headers
-├── story-website/            # Next.js 项目（互动故事站 story.esaps.net）
+├── story-website/            # Astro 静态站（互动故事站 story.esaps.net，Cloudflare Workers 托管）
 ├── esap-ltd/                 # Astro 静态站（工作室主页 esap.ltd，Cloudflare Workers 托管）
 ├── packages/shared-ui/       # 三站共享的 React 动画组件
 ├── docs/                     # 世界观设定文档
