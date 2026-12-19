@@ -22,7 +22,7 @@ test.describe("角色页面", () => {
     await page.goto("/characters");
 
     // 验证页面加载成功
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证页面有内容
     const body = page.locator("body");

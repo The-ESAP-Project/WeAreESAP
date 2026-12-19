@@ -13,7 +13,11 @@
 
 import { expect, test } from "@playwright/test";
 import { ROUTES, TIMEOUTS, VIEWPORTS } from "./fixtures/test-data";
-import { navigateAndWait, waitForAnimation } from "./utils/helpers";
+import {
+  navigateAndWait,
+  toggleTheme,
+  waitForAnimation,
+} from "./utils/helpers";
 
 test.describe("项目页面", () => {
   test.beforeEach(async ({ page }) => {
@@ -48,7 +52,7 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示 '什么是逃离' 区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 查找包含标题的 h2
     const headings = page.locator("h2");
@@ -62,7 +66,7 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示三大支柱理念区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到三大支柱区域
     const pillarsSection = page.locator("section").nth(2);
@@ -79,7 +83,7 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示核心价值观区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 查找所有 h2 标题
     const headings = page.locator("h2");
@@ -93,10 +97,12 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示世界观框架区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到世界观区域
-    await page.evaluate(() => window.scrollBy(0, 1500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 1500, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证技术基石区域（黄色标题）
@@ -111,10 +117,12 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示参与方式区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到参与方式区域
-    await page.evaluate(() => window.scrollBy(0, 2000));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 2000, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有多个参与方式卡片
@@ -124,10 +132,12 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示 ESAP 的意义区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到意义区域
-    await page.evaluate(() => window.scrollBy(0, 2500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 2500, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有黄色高亮的标题
@@ -142,10 +152,12 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示三角形标志说明区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到三角形标志区域
-    await page.evaluate(() => window.scrollBy(0, 3000));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 3000, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有引用块（蓝色边框）
@@ -155,10 +167,12 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示结语区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到页面底部
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证有黄色高亮文字
@@ -173,14 +187,16 @@ test.describe("项目页面", () => {
   });
 
   test("应该支持页面滚动", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 获取初始位置
     const initialScrollY = await page.evaluate(() => window.scrollY);
     expect(initialScrollY).toBe(0);
 
     // 向下滚动
-    await page.evaluate(() => window.scrollBy(0, 1000));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 1000, behavior: "instant" })
+    );
     await waitForAnimation(page, 800);
 
     // 验证已滚动
@@ -188,7 +204,7 @@ test.describe("项目页面", () => {
     expect(newScrollY).toBeGreaterThan(initialScrollY);
 
     // 滚动回顶部
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await waitForAnimation(page, 800);
 
     const finalScrollY = await page.evaluate(() => window.scrollY);
@@ -199,7 +215,7 @@ test.describe("项目页面", () => {
     // 设置移动端视口
     await page.setViewportSize(VIEWPORTS.MOBILE);
     await page.goto(ROUTES.PROJECT);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证导航栏可见
     const nav = page.locator("nav");
@@ -215,16 +231,22 @@ test.describe("项目页面", () => {
   });
 
   test("应该支持主题切换", async ({ page }) => {
-    // 查找主题切换按钮
-    const themeToggle = page.getByLabel("切换主题");
-    await expect(themeToggle).toBeVisible();
+    // 桌面端点导航栏按钮,移动端走菜单(helpers 自动适配)
+    const themeButton = page.getByRole("button", { name: /theme|主题/i });
+    const desktopReady = await themeButton
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (desktopReady) {
+      await expect(themeButton).toBeVisible();
+    }
 
     // 获取初始主题
     const htmlElement = page.locator("html");
     const initialClass = await htmlElement.getAttribute("class");
 
     // 切换主题
-    await themeToggle.click();
+    await toggleTheme(page);
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证主题已更改
@@ -238,7 +260,7 @@ test.describe("项目页面", () => {
 
     if (await joinLink.isVisible()) {
       await joinLink.click();
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
 
       // 验证已导航到加入页面
       await expect(page).toHaveURL(/\/join/);
@@ -263,7 +285,7 @@ test.describe("项目页面", () => {
   });
 
   test("应该验证页面基本布局结构", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证主容器
     const main = page.locator("main");
@@ -287,7 +309,7 @@ test.describe("项目页面", () => {
     // 设置平板视口
     await page.setViewportSize(VIEWPORTS.TABLET);
     await page.goto(ROUTES.PROJECT);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证布局
     const mainContent = page.locator("main");
@@ -304,7 +326,7 @@ test.describe("项目页面", () => {
   });
 
   test("应该显示多彩的视觉元素", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证有黄色元素
     const yellowElements = page.locator("[class*='esap-yellow']");
@@ -323,7 +345,7 @@ test.describe("项目页面", () => {
   });
 
   test("应该有良好的可读性", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证有足够的段落文本
     const paragraphs = page.locator("p");

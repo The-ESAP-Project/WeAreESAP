@@ -26,9 +26,9 @@ In this world: feedscatteron particles redefined computation, fluid titanium sus
 
 | Category | Technology |
 |----------|------------|
-| Framework | [Next.js 16](https://nextjs.org/) (App Router), [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/) |
+| Framework | [Astro 7](https://astro.build/) (fully static site), [React 19](https://react.dev/) islands, [TypeScript](https://www.typescriptlang.org/) |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com/), [Framer Motion](https://motion.dev/) |
-| i18n | [next-intl](https://next-intl.dev/) |
+| i18n | Build-time translations (three locales, missing keys fail the build) |
 | Data Visualization | [ReactFlow](https://reactflow.dev/) + [ELK](https://github.com/kieler/elkjs) (character relationship graphs) |
 | Testing | [Vitest](https://vitest.dev/) (unit), [Playwright](https://playwright.dev/) (E2E) |
 | Data | JSON-driven content, organized by locale |
@@ -53,19 +53,17 @@ bun run test:e2e     # E2E tests
 
 ```
 WeAreESAP/
-├── weare-website/            # Next.js project (character archive, weare.esaps.net)
-│   ├── app/[locale]/         # Pages (locale-based routing)
-│   ├── components/           # React components (feature-based)
-│   ├── data/
-│   │   ├── characters/       # Character data (zh-CN / en / ja)
-│   │   ├── timeline/         # Timeline events
-│   │   ├── tech/             # Tech lore
-│   │   └── organizations/    # Organization profiles
-│   ├── messages/             # UI translations (next-intl)
-│   ├── hooks/                # Custom React hooks
-│   ├── lib/                  # Utilities and data loaders
-│   ├── types/                # TypeScript type definitions
-│   └── public/               # Static assets
+├── weare-website/            # Astro static site (character archive, weare.esaps.net, served by Cloudflare Workers)
+│   ├── src/pages/            # Routes (zh-CN default without prefix, en/ ja/ prefixed)
+│   ├── src/components/       # Page templates (.astro) and React island components
+│   ├── src/i18n/             # Build-time translations + three-locale message JSON
+│   ├── src/data/             # Data (characters / timeline / tech / organizations, zh-CN / en / ja)
+│   ├── src/styles/           # Global styles (Tailwind v4)
+│   ├── src/hooks/            # Custom React hooks
+│   ├── src/lib/              # Utilities and data loaders
+│   ├── src/types/            # TypeScript type definitions
+│   ├── e2e/                  # Playwright E2E tests
+│   └── public/               # Static assets and _headers
 ├── story-website/            # Astro static site (interactive stories, story.esaps.net, served by Cloudflare Workers)
 ├── esap-ltd/                 # Astro static site (studio homepage esap.ltd, served by Cloudflare Workers)
 ├── packages/shared-ui/       # Shared React animation components

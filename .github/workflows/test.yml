@@ -107,14 +107,9 @@ jobs:
       - run: bun --cwd ${{ matrix.site }} run build
         env:
           NODE_ENV: production
-          NEXT_TELEMETRY_DISABLED: '1'
       - name: Check production build output
         run: |
-          if [ '${{ matrix.site }}' = 'weare-website' ]; then
-            test -f 'weare-website/.next/standalone/weare-website/server.js'
-          else
-            test -f '${{ matrix.site }}/dist/index.html'
-          fi
+          test -f '${{ matrix.site }}/dist/index.html'
 
   all-tests-passed:
     name: All Tests Passed

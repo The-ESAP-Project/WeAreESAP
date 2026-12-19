@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 WeAreESAP (向那卫星许愿) is a monorepo containing three websites for a sci-fi worldbuilding project about androids and humans:
 
-- **`weare-website/`** — Character archive, timeline, tech docs, and relationship graphs (https://weare.esaps.net)
+- **`weare-website/`** — Astro static site: character archive, timeline, tech docs (https://weare.esaps.net, served by Cloudflare Workers)
 - **`story-website/`** — Astro static site for the interactive story platform (https://story.esaps.net), served by Cloudflare Workers
 - **`esap-ltd/`** — Astro static site for the studio homepage (https://esap.ltd), served by Cloudflare Workers
 
@@ -14,11 +14,14 @@ The sites share a workspace (`bun`, lockfile `bun.lock`) but are independent pro
 
 ## weare-website
 
-All commands run from `weare-website/`. Uses **bun** as package manager (`bun.lock` at the repo root). Note: the `dev` script internally calls `bun run prebuild`.
+Astro static site (no server runtime). Build output goes to `dist/`, served by Cloudflare Workers static assets (config in `wrangler.jsonc`, headers in `public/_headers`). The deploy pipeline is arranged separately — do not wire it into CI.
+
+All commands run from `weare-website/`. Uses **bun** as package manager (`bun.lock` at the repo root).
 
 ```bash
-bun dev                   # Prebuild + start dev server (http://localhost:3000)
-bun run build             # Production build (runs prebuild + postbuild sitemap)
+bun dev                   # Prebuild + astro dev (http://localhost:3000)
+bun run build             # Prebuild + Astro static build → dist/
+bun run preview           # astro preview (serves dist/ on 4321; used by E2E)
 bun run lint              # Biome check
 bun run lint:fix          # Biome check --fix
 bun run format            # Biome format --write
@@ -26,19 +29,15 @@ bun run test:unit         # Vitest (watch mode)
 bun run test:unit:run     # Vitest (CI mode, single run)
 bun run test:unit:coverage # Vitest with coverage report
 bun run test:e2e          # Build + Playwright E2E tests
-bun run test:e2e:ui       # Build + Playwright with UI
-bun run test:e2e:debug    # Build + Playwright debug mode
-bun run analyze           # Bundle analysis
 bun run blur:generate     # Regenerate blur placeholders for images
-bun run sitemap:generate  # Regenerate sitemap
 ```
 
-Run a single unit test: `bunx vitest run lib/__tests__/path/to/test.ts`
+Run a single unit test: `bunx vitest run src/lib/__tests__/path/to/test.ts`
 
 ### Tech Stack
 
-- Next.js 16, React 19, TypeScript, Tailwind CSS 4
-- next-intl v4 for i18n (zh-CN default, en, ja)
+- Astro 7 (static output), React 19 islands, TypeScript, Tailwind CSS 4
+- Build-time i18n via `src/i18n/index.ts` (zh-CN default, en, ja; missing keys fail the build)
 - ReactFlow + ELK for character relationship graphs
 - Fuse.js for client-side search
 - Framer Motion for animations
@@ -47,19 +46,23 @@ Run a single unit test: `bunx vitest run lib/__tests__/path/to/test.ts`
 
 ### Architecture
 
-**Locale routing**: All pages under `app/[locale]/`. URL structure: `/` (zh-CN), `/en/`, `/ja/`.
+**Routing**: `src/pages/` holds zh-CN pages (default, no prefix); `src/pages/en/` and `src/pages/ja/` hold prefixed locale routes; detail routes (`characters/[id]`, `tech/[id]`, `organizations/[id]`) enumerate ids from `src/data/<segment>/zh-CN` via `getStaticPaths`. Page shells are thin `.astro` files wrapping shared templates in `src/components/pages/`.
 
-**Data loading**: JSON files in `data/` loaded via `lib/data-loader.ts`. Missing locales fall back to zh-CN. Character data uses a shared + locale split: `data/characters/{locale}/` for localized bios, `data/characters/relations/` for relationship definitions.
+**Page islands**: Each page mounts one client island (`src/components/pages/*Island.tsx`) wrapped in `I18nProvider` with the full message tree; Astro prerenders the island to static HTML at build time. Global chrome (Navigation + SearchCommand, theme, pangu) lives in `SiteChrome` island; Footer and JSON-LD are statically rendered.
 
-**Character relations**: `lib/relationship-parser.ts` parses relation JSON; `lib/graph-layout.ts` runs the ELK auto-layout algorithm.
+**i18n**: Message JSON in `src/i18n/messages/{locale}/`. Build pages use `createTranslator` (fail-fast on missing keys); islands use `useT` from `src/i18n/client.tsx` with the same call shapes (t/t.raw/t.rich). Locale URLs: `localePath` in `src/i18n/index.ts` (default locale unprefixed).
 
-**Prebuild steps**: `scripts/generate-blur-placeholders.mjs` generates base64 blur placeholders for images; `scripts/generate-build-info.mjs` writes build metadata. Both run before `next dev` and `next build`.
+**Data loading**: JSON files in `src/data/` loaded via `src/lib/data-loader.ts`. Missing locales fall back to zh-CN. Character data uses a shared + locale split: `src/data/characters/{locale}/` for localized bios, `src/data/characters/relations/` for relationship definitions.
 
-**Build output**: `standalone` mode for Docker deployment. Post-build generates sitemap via next-sitemap.
+**Character relations**: `src/lib/relationship-parser.ts` parses relation JSON; `src/lib/graph-layout.ts` runs the ELK auto-layout algorithm.
 
-**Unit tests**: `lib/__tests__/` directory.
+**Prebuild steps**: `scripts/generate-blur-placeholders.mjs` writes base64 blur placeholders to `src/data/blur-placeholders.json`; `scripts/generate-build-info.mjs` writes `src/data/build-info.json`. Both run before `astro dev` and `astro build`.
 
-**SVG icons**: Use `components/ui/Icon.tsx` instead of inline SVGs or direct icon imports.
+**Build output**: static `dist/` + `@astrojs/sitemap` (hreflang alternates + changefreq/priority parity with the old next-sitemap config). 404 page is a static `404.html`; Workers `not_found_handling: "404-page"` serves it. Language switch stores `NEXT_LOCALE` cookie which the 404 page reads to swap copy.
+
+**Unit tests**: `src/lib/__tests__/` directory.
+
+**SVG icons**: Use `src/components/ui/Icon.tsx` instead of inline SVGs or direct icon imports.
 
 ## story-website
 

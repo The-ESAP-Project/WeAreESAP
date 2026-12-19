@@ -71,7 +71,7 @@ export class CharacterDetailPage {
    */
   async waitForPageLoad(): Promise<void> {
     // 等待网络空闲
-    await this.page.waitForLoadState("networkidle");
+    await this.page.waitForLoadState("load");
     await this.page.waitForLoadState("domcontentloaded");
 
     // 等待页面稳定（包括动画完成）

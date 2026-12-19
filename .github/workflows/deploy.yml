@@ -6,6 +6,7 @@ on:
     paths:
       - 'esap-ltd/**'
       - 'story-website/**'
+      - 'weare-website/**'
       - 'packages/**'
       - 'package.json'
       - 'bun.lock'
@@ -26,8 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # weare-website joins this matrix once its Astro migration lands.
-        site: [esap-ltd, story-website]
+        site: [esap-ltd, story-website, weare-website]
     name: Deploy ${{ matrix.site }} (Cloudflare Workers)
     steps:
       - uses: actions/checkout@v7.0.1

@@ -132,14 +132,18 @@ test.describe("移动端响应式测试", () => {
     await waitForPageStable(page);
 
     // 滚动页面
-    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.evaluate(() =>
+      window.scrollTo({ top: 500, behavior: "instant" })
+    );
     await page.waitForTimeout(300);
 
     const scrollY = await page.evaluate(() => window.scrollY);
     expect(scrollY).toBeGreaterThan(0);
 
     // 再次滚动
-    await page.evaluate(() => window.scrollTo(0, window.scrollY + 500));
+    await page.evaluate(() =>
+      window.scrollTo({ top: window.scrollY + 500, behavior: "instant" })
+    );
     await page.waitForTimeout(300);
 
     const newScrollY = await page.evaluate(() => window.scrollY);
@@ -213,7 +217,9 @@ test.describe("移动端响应式测试", () => {
     await expect(nav).toBeVisible();
 
     // 滚动页面
-    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.evaluate(() =>
+      window.scrollTo({ top: 500, behavior: "instant" })
+    );
     await page.waitForTimeout(300);
 
     // 导航栏应该仍然可见（如果是固定定位）

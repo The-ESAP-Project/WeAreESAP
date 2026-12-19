@@ -30,7 +30,7 @@ async function generateBlurPlaceholders() {
   // 需要扫描的图片目录（相对于 public/）
   const imageDirs = ["assets/images/characters", "assets/images/avatar", "assets/images/organizations"];
   const publicDir = path.join(__dirname, "../public");
-  const outputFile = path.join(__dirname, "../data/blur-placeholders.json");
+  const outputFile = path.join(__dirname, "../src/data/blur-placeholders.json");
 
   const IMAGE_EXTS = new Set([".webp", ".jpg", ".png"]);
 

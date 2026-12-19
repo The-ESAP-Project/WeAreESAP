@@ -13,7 +13,11 @@
 
 import { expect, test } from "@playwright/test";
 import { ROUTES, TIMEOUTS, VIEWPORTS } from "./fixtures/test-data";
-import { navigateAndWait, waitForAnimation } from "./utils/helpers";
+import {
+  navigateAndWait,
+  toggleTheme,
+  waitForAnimation,
+} from "./utils/helpers";
 
 test.describe("时间线页面", () => {
   test.beforeEach(async ({ page }) => {
@@ -46,7 +50,7 @@ test.describe("时间线页面", () => {
 
   test("应该加载时间线内容区域", async ({ page }) => {
     // 等待加载完成
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证时间线内容已加载（查找年份标题或事件卡片）
     const timelineContent = page.locator("main").first();
@@ -58,7 +62,7 @@ test.describe("时间线页面", () => {
   });
 
   test("应该显示时间线年份和事件", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 等待数据加载
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
@@ -73,7 +77,7 @@ test.describe("时间线页面", () => {
   });
 
   test("应该在时间线内容中显示事件卡片", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 检查页面是否有多个内容区块
@@ -88,10 +92,12 @@ test.describe("时间线页面", () => {
   });
 
   test("应该显示结尾引用区域", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 滚动到页面底部
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
+    );
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证结尾区域存在
@@ -106,14 +112,16 @@ test.describe("时间线页面", () => {
   });
 
   test("应该支持页面滚动交互", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 获取初始滚动位置
     const initialScrollY = await page.evaluate(() => window.scrollY);
     expect(initialScrollY).toBe(0);
 
     // 滚动页面
-    await page.evaluate(() => window.scrollBy(0, 500));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 500, behavior: "instant" })
+    );
     await waitForAnimation(page, 800);
 
     // 验证滚动位置已改变
@@ -121,7 +129,7 @@ test.describe("时间线页面", () => {
     expect(newScrollY).toBeGreaterThan(initialScrollY);
 
     // 滚动回顶部
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await waitForAnimation(page, 800);
 
     const finalScrollY = await page.evaluate(() => window.scrollY);
@@ -132,7 +140,7 @@ test.describe("时间线页面", () => {
     // 设置移动端视口
     await page.setViewportSize(VIEWPORTS.MOBILE);
     await page.goto(ROUTES.TIMELINE);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证导航栏在移动端仍然可见
     const nav = page.locator("nav");
@@ -148,19 +156,25 @@ test.describe("时间线页面", () => {
   });
 
   test("应该支持主题切换", async ({ page }) => {
-    // 查找主题切换按钮
-    const themeToggle = page.getByLabel("切换主题");
-    await expect(themeToggle).toBeVisible();
+    // 桌面端点导航栏按钮,移动端走菜单(helpers 自动适配)
+    const themeButton = page.getByRole("button", { name: /theme|主题/i });
+    const desktopReady = await themeButton
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (desktopReady) {
+      await expect(themeButton).toBeVisible();
+    }
 
     // 获取初始主题
     const htmlElement = page.locator("html");
     const initialClass = await htmlElement.getAttribute("class");
 
-    // 点击主题切换
-    await themeToggle.click();
+    // 切换主题
+    await toggleTheme(page);
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
-    // 验证主题已改变
+    // 验证主题已更改
     const newClass = await htmlElement.getAttribute("class");
     expect(newClass).not.toBe(initialClass);
   });
@@ -173,7 +187,7 @@ test.describe("时间线页面", () => {
       .first();
 
     await homeLink.click();
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证已导航到首页
     await expect(page).toHaveURL(/\/(zh)?$/);
@@ -197,7 +211,7 @@ test.describe("时间线页面", () => {
   });
 
   test("应该正确处理空数据状态", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 即使数据为空，页面也应该正常显示
     const mainElement = page.locator("main");
@@ -209,7 +223,7 @@ test.describe("时间线页面", () => {
   });
 
   test("应该验证页面基本布局结构", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证主容器存在
     const main = page.locator("main");
@@ -231,7 +245,7 @@ test.describe("时间线页面", () => {
     // 设置平板视口
     await page.setViewportSize(VIEWPORTS.TABLET);
     await page.goto(ROUTES.TIMELINE);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证布局适配
     const mainContent = page.locator("main");

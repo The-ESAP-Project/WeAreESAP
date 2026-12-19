@@ -13,7 +13,11 @@
 
 import { expect, test } from "@playwright/test";
 import { ROUTES, TIMEOUTS, VIEWPORTS } from "./fixtures/test-data";
-import { navigateAndWait, waitForAnimation } from "./utils/helpers";
+import {
+  navigateAndWait,
+  toggleTheme,
+  waitForAnimation,
+} from "./utils/helpers";
 
 test.describe("技术页面", () => {
   test.beforeEach(async ({ page }) => {
@@ -46,7 +50,7 @@ test.describe("技术页面", () => {
 
   test("应该加载技术模块内容", async ({ page }) => {
     // 等待加载完成
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证主内容区域存在
     const mainContent = page.locator("main");
@@ -59,7 +63,7 @@ test.describe("技术页面", () => {
   });
 
   test("应该显示技术模块标签或卡片", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证页面有多个标题元素（可能是模块标题）
@@ -74,17 +78,19 @@ test.describe("技术页面", () => {
   });
 
   test("应该支持技术模块间的交互", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
-    // 查找可能的交互元素（按钮、标签页等）
-    const interactiveElements = page.locator("button, [role='tab']");
+    // 查找可能的交互元素。DOM 顺序的第一个 button 可能是桌面专属控件
+    // (移动端 display:none),只点击当前视口可见的元素。
+    const interactiveElements = page.locator(
+      "button:visible, [role='tab']:visible"
+    );
     const elementsCount = await interactiveElements.count();
 
     if (elementsCount > 0) {
       // 如果有交互元素，尝试点击第一个
       const firstElement = interactiveElements.first();
-      await expect(firstElement).toBeVisible();
       await firstElement.click();
       await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
@@ -95,7 +101,7 @@ test.describe("技术页面", () => {
   });
 
   test("应该显示技术模块的详细信息", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证页面有描述性文本
     const descriptions = page.locator("p");
@@ -109,14 +115,16 @@ test.describe("技术页面", () => {
   });
 
   test("应该支持页面滚动", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 获取初始位置
     const initialScrollY = await page.evaluate(() => window.scrollY);
     expect(initialScrollY).toBe(0);
 
     // 滚动页面
-    await page.evaluate(() => window.scrollBy(0, 600));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 600, behavior: "instant" })
+    );
     await waitForAnimation(page, 800);
 
     // 验证已滚动
@@ -124,7 +132,7 @@ test.describe("技术页面", () => {
     expect(newScrollY).toBeGreaterThan(initialScrollY);
 
     // 滚动回顶部
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await waitForAnimation(page, 800);
 
     const finalScrollY = await page.evaluate(() => window.scrollY);
@@ -135,7 +143,7 @@ test.describe("技术页面", () => {
     // 设置移动端视口
     await page.setViewportSize(VIEWPORTS.MOBILE);
     await page.goto(ROUTES.TECH);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证导航栏在移动端可见
     const nav = page.locator("nav");
@@ -151,16 +159,22 @@ test.describe("技术页面", () => {
   });
 
   test("应该支持主题切换", async ({ page }) => {
-    // 查找主题切换按钮
-    const themeToggle = page.getByLabel("切换主题");
-    await expect(themeToggle).toBeVisible();
+    // 桌面端点导航栏按钮,移动端走菜单(helpers 自动适配)
+    const themeButton = page.getByRole("button", { name: /theme|主题/i });
+    const desktopReady = await themeButton
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (desktopReady) {
+      await expect(themeButton).toBeVisible();
+    }
 
     // 获取初始主题
     const htmlElement = page.locator("html");
     const initialClass = await htmlElement.getAttribute("class");
 
     // 切换主题
-    await themeToggle.click();
+    await toggleTheme(page);
     await waitForAnimation(page, TIMEOUTS.ANIMATION);
 
     // 验证主题已更改
@@ -174,7 +188,7 @@ test.describe("技术页面", () => {
 
     if (await projectLink.isVisible()) {
       await projectLink.click();
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
 
       // 验证已导航到项目页面
       await expect(page).toHaveURL(/\/project/);
@@ -199,7 +213,7 @@ test.describe("技术页面", () => {
   });
 
   test("应该正确处理空数据状态", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 即使没有技术模块数据，页面也应该显示
     const mainElement = page.locator("main");
@@ -211,7 +225,7 @@ test.describe("技术页面", () => {
   });
 
   test("应该验证页面基本布局结构", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证主容器
     const main = page.locator("main");
@@ -233,7 +247,7 @@ test.describe("技术页面", () => {
     // 设置平板视口
     await page.setViewportSize(VIEWPORTS.TABLET);
     await page.goto(ROUTES.TECH);
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证布局
     const mainContent = page.locator("main");
@@ -249,7 +263,7 @@ test.describe("技术页面", () => {
   });
 
   test("应该显示技术模块的视觉元素", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 验证有背景色区域（用于区分不同模块）
     const coloredSections = page.locator("section[class*='bg-']");
@@ -263,7 +277,7 @@ test.describe("技术页面", () => {
   });
 
   test("应该支持键盘导航", async ({ page }) => {
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
 
     // 按 Tab 键聚焦第一个可交互元素
     await page.keyboard.press("Tab");
