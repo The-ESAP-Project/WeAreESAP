@@ -629,7 +629,13 @@ Docker 容器包含健康检查：
 
 ```yaml
 healthcheck:
-  test: ["CMD", "/nodejs/bin/node", "-e", "require('http').get('http://127.0.0.1:3000/', (r) => { process.exit(r.statusCode === 200 ? 0 : 1) })"]
+  test:
+    [
+      "CMD",
+      "/nodejs/bin/node",
+      "-e",
+      "require('http').get('http://127.0.0.1:3000/', (r) => { process.exit(r.statusCode === 200 ? 0 : 1) })",
+    ]
   interval: 30s
   timeout: 10s
   retries: 3

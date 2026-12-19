@@ -18,15 +18,15 @@
 
 ## 技术栈
 
-| 分类 | 技术 |
-|------|------|
-| 框架 | Next.js 16 (App Router, Standalone) |
-| UI | React 19, Tailwind CSS 4, Framer Motion |
-| 国际化 | next-intl v4 |
-| 图谱 | ReactFlow + ELK (自动布局) |
-| 搜索 | Fuse.js |
-| 代码质量 | Biome (lint + format), TypeScript |
-| 测试 | Vitest (单元) + Playwright (E2E) |
+| 分类     | 技术                                    |
+| -------- | --------------------------------------- |
+| 框架     | Next.js 16 (App Router, Standalone)     |
+| UI       | React 19, Tailwind CSS 4, Framer Motion |
+| 国际化   | next-intl v4                            |
+| 图谱     | ReactFlow + ELK (自动布局)              |
+| 搜索     | Fuse.js                                 |
+| 代码质量 | Biome (lint + format), TypeScript       |
+| 测试     | Vitest (单元) + Playwright (E2E)        |
 
 ## 开发
 
