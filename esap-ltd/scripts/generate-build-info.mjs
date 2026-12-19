@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execSync } from "child_process";
-import { readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
@@ -22,6 +22,7 @@ try {
   };
 
   const outputPath = join(__dirname, "..", "src", "data", "build-info.json");
+  mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${JSON.stringify(buildInfo, null, 2)}\n`);
 
   console.log("Build info generated:", buildInfo);
@@ -35,5 +36,6 @@ try {
   };
 
   const outputPath = join(__dirname, "..", "src", "data", "build-info.json");
+  mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${JSON.stringify(fallbackInfo, null, 2)}\n`);
 }
