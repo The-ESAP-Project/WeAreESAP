@@ -6,13 +6,13 @@
 
 ```bash
 # 运行所有测试（单元测试 + E2E 测试）
-pnpm test
+bun test
 
 # 只运行单元测试
-pnpm test:unit
+bun test:unit
 
 # 只运行 E2E 测试
-pnpm test:e2e
+bun test:e2e
 ```
 
 ## 单元测试 (Vitest)
@@ -23,16 +23,16 @@ pnpm test:e2e
 
 ```bash
 # 交互式测试（监听模式，开发时使用）
-pnpm test:unit
+bun test:unit
 
 # 运行一次（CI 模式）
-pnpm test:unit:run
+bun test:unit:run
 
 # 带 UI 界面的测试
-pnpm test:unit:ui
+bun test:unit:ui
 
 # 生成覆盖率报告
-pnpm test:unit:coverage
+bun test:unit:coverage
 ```
 
 ### 单元测试文件位置
@@ -49,13 +49,13 @@ E2E 测试用于测试完整的用户交互流程。
 
 ```bash
 # 运行所有 E2E 测试
-pnpm test:e2e
+bun test:e2e
 
 # 带 UI 界面运行
-pnpm test:e2e:ui
+bun test:e2e:ui
 
 # 调试模式
-pnpm test:e2e:debug
+bun test:e2e:debug
 ```
 
 ### E2E 测试文件位置
@@ -73,7 +73,7 @@ pnpm test:e2e:debug
 sudo apt-get install libgbm1
 
 # 或使用 Playwright 的自动安装
-sudo pnpm exec playwright install-deps
+sudo bunx playwright install-deps
 ```
 
 ## 测试覆盖率
@@ -93,11 +93,11 @@ sudo pnpm exec playwright install-deps
 
 ```bash
 # 运行所有测试
-pnpm test
+bun test
 
 # 或分别运行
-pnpm test:unit:run    # 单元测试（快速）
-pnpm test:e2e         # E2E 测试（需要浏览器环境）
+bun test:unit:run    # 单元测试（快速）
+bun test:e2e         # E2E 测试（需要浏览器环境）
 ```
 
 ## 编写新测试

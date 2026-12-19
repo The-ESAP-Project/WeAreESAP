@@ -30,23 +30,23 @@
 
 ## 开发
 
-需要 Node.js **24.22.1 或更新的 24.x 安全版本**和 **pnpm 12.4.1**。在仓库根目录先运行 `nvm install && nvm use`、`corepack enable`、`pnpm install --frozen-lockfile`，然后：
+需要 Node.js **24.22.1 或更新的 24.x 安全版本**和 [bun](https://bun.sh/)（1.4+）。在仓库根目录先运行 `nvm install && nvm use`、`bun install --frozen-lockfile`，然后：
 
 ```bash
 cd weare-website
 
-pnpm dev                    # 启动开发服务器
-pnpm run build              # 生产构建 (含 sitemap 生成)
-pnpm run lint               # 代码检查
-pnpm run lint:fix           # 自动修复
-pnpm run format             # 格式化
-pnpm run test:unit          # 单元测试 (watch)
-pnpm run test:unit:run      # 单元测试 (CI)
-pnpm run test:unit:coverage # 单元测试覆盖率
-pnpm run test:e2e           # E2E 测试 (Chromium + Firefox + Mobile Chrome)
-pnpm run blur:generate      # 重新生成图片模糊占位
-pnpm run sitemap:generate   # 重新生成 sitemap
-pnpm run analyze            # 包体积分析
+bun dev                    # 启动开发服务器
+bun run build              # 生产构建 (含 sitemap 生成)
+bun run lint               # 代码检查
+bun run lint:fix           # 自动修复
+bun run format             # 格式化
+bun run test:unit          # 单元测试 (watch)
+bun run test:unit:run      # 单元测试 (CI)
+bun run test:unit:coverage # 单元测试覆盖率
+bun run test:e2e           # E2E 测试 (Chromium + Firefox + Mobile Chrome)
+bun run blur:generate      # 重新生成图片模糊占位
+bun run sitemap:generate   # 重新生成 sitemap
+bun run analyze            # 包体积分析
 ```
 
 ## 项目结构

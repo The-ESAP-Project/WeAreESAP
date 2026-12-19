@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, ".."),
   transpilePackages: ["@esap/shared-ui"],
 
-  // turbopack.root 指向 monorepo 根，让 Turbopack 能访问 pnpm virtual store (.pnpm/)
+  // turbopack.root 指向 monorepo 根，让 Turbopack 能访问 workspace 共享依赖
   turbopack: {
     root: path.join(__dirname, ".."),
   },

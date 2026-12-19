@@ -61,6 +61,17 @@ for (const entry of registry) {
 
     if (storyTimestamp || chapterFilled > 0) {
       writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n");
+      // JSON.stringify 的展开式数组与 biome 的格式（短数组收起）不一致，
+      // 写回后交给 biome 归一，避免 prebuild 产生格式 diff / lint 失败。
+      try {
+        execSync(`bunx biome format --write "${metaPath}"`, {
+          encoding: "utf-8",
+          cwd: root,
+          stdio: "pipe",
+        });
+      } catch {
+        // biome 不可用时跳过（保持 JSON.stringify 输出）
+      }
     }
   } catch {
     // git 不可用时跳过，保留原值
