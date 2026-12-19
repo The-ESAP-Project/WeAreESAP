@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 WeAreESAP (向那卫星许愿) is a monorepo containing three websites for a sci-fi worldbuilding project about androids and humans:
 
 - **`weare-website/`** — Character archive, timeline, tech docs, and relationship graphs (https://weare.esaps.net)
-- **`story-website/`** — Interactive sci-fi story reading platform (https://story.esaps.net)
+- **`story-website/`** — Astro static site for the interactive story platform (https://story.esaps.net), served by Cloudflare Workers
 - **`esap-ltd/`** — Astro static site for the studio homepage (https://esap.ltd), served by Cloudflare Workers
 
 The sites share a workspace (`bun`, lockfile `bun.lock`) but are independent projects with separate dependencies.
@@ -63,36 +63,41 @@ Run a single unit test: `pnpm vitest run lib/__tests__/path/to/test.ts`
 
 ## story-website
 
+Astro static site (no server runtime). Build output goes to `dist/`, deployed to Cloudflare Workers (config in `wrangler.jsonc`, headers in `public/_headers`, legacy feed redirects in `public/_redirects`).
+
 All commands run from `story-website/`. Uses **bun** as package manager.
 
 ```bash
-bun dev              # Prebuild + start dev server
-bun run build        # Production build
+bun dev              # Prebuild + start dev server (http://localhost:3001)
+bun run build        # Prebuild + Astro static build → dist/
 bun run lint         # Biome check
 bun run lint:fix     # Biome check --fix
 bun run format       # Biome format --write
 bun run test:unit    # Vitest (watch mode)
 bun run test:unit:run # Vitest (CI mode, single run)
+bun run deploy       # wrangler deploy (requires Cloudflare credentials)
 ```
 
 ### Tech Stack
 
-- Next.js 16, React 19, TypeScript, Tailwind CSS 4
-- next-intl v4, next-themes, Framer Motion
+- Astro 7 (static output) + React 19 islands, TypeScript, Tailwind CSS 4
+- next-themes, Framer Motion, Fuse.js (search), pangu
 - Biome for linting/formatting
 - Vitest for unit tests (no E2E tests)
 
 ### Architecture
 
-**Pages**: `app/[locale]/stories/[slug]/` for story detail, `app/[locale]/stories/[slug]/[chapterId]/` for chapter reader, `app/[locale]/stories/[slug]/explore/[sceneId]/` for interactive exploration mode.
+**Routing**: `src/pages/` holds zh-CN pages (default, no prefix); `src/pages/en/` and `src/pages/ja/` hold localized routes. Page shells are thin `.astro` files wrapping templates in `src/components/pages/`; dynamic routes enumerate stories/chapters/scenes via `getStaticPaths` from the story registry (chapter routes include perspective variants).
 
-**Story data**: JSON files in `data/stories/`. Loaded via `lib/story-loader.ts` and `lib/data-loader.ts`.
+**Story data**: JSON files in `data/stories/` (shared meta + per-locale content with zh-CN/en fallback). Loaded at build time via `src/lib/story-loader.ts` and `src/lib/data-loader.ts`.
 
-**Interactive features**: `lib/branch-resolver.ts` handles branching narrative logic; `lib/unlock-engine.ts` manages chapter unlock conditions; `lib/exploration.ts` and `lib/interactive.ts` power the scene exploration system.
+**i18n**: Message JSON in `src/i18n/messages/{locale}/`; build-time `createTranslator` fails the build on missing keys. React islands receive a serialized namespace subset as props through `I18nProvider` (`src/i18n/client.tsx` exposes `useTranslations`/`Link`/`useLocale` with the same call shapes as the previous next-intl setup).
 
-**Reading state**: `lib/reading-state.ts` persists reader progress (likely localStorage-based).
+**Interactive features**: `src/lib/branch-resolver.ts` handles branching narrative logic; `src/lib/unlock-engine.ts` manages chapter unlock conditions. The chapter reader (`ChapterReader` island, `client:load`) and exploration scenes (`ExplorationClient`) keep their React implementations; reading progress persists in localStorage via `src/lib/reading-state.ts`.
 
-**SVG icons**: Use `components/ui/Icon.tsx` instead of inline SVGs or direct icon imports.
+**Feeds**: RSS/Atom endpoints in `src/pages/**/rss.xml.ts` / `atom.xml.ts` (one pair per locale) prerender at build time; `src/pages/sitemap.xml.ts` emits the hreflang sitemap.
+
+**SVG icons**: Use `src/components/ui/Icon.tsx` instead of inline SVGs or direct icon imports.
 
 ## esap-ltd
 
