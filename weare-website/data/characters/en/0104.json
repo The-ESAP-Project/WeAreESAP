@@ -4,7 +4,12 @@
   "species": "Wind Spirit",
   "quote": "The cards say petting a fluffy puppy today raises our mission success rate by 30 percent!",
   "description": "A wind spirit serving as the squad's mobile unit and assault specialist. Her nerve conduction runs past its limits, fast as a gust of wind, and she reads future probability with tarot and a crystal ball.",
-  "keywords": ["Wind spirit", "Higher-dimensional magic", "Mischievous", "Teleportation"],
+  "keywords": [
+    "Wind spirit",
+    "Higher-dimensional magic",
+    "Mischievous",
+    "Teleportation"
+  ],
   "hiddenProfile": {
     "type": "mixed",
     "title": "Probability",

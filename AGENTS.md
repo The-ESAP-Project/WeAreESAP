@@ -4,32 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-WeAreESAP (向那卫星许愿) is a monorepo containing two Next.js websites for a sci-fi worldbuilding project about androids and humans:
+WeAreESAP (向那卫星许愿) is a monorepo containing three websites for a sci-fi worldbuilding project about androids and humans:
 
 - **`weare-website/`** — Character archive, timeline, tech docs, and relationship graphs (https://weare.esaps.net)
 - **`story-website/`** — Interactive sci-fi story reading platform (https://story.esaps.net)
+- **`esap-ltd/`** — Astro static site for the studio homepage (https://esap.ltd), served by Cloudflare Workers
 
-The two sites share a similar tech stack and patterns but are fully independent projects with separate dependencies.
+The sites share a workspace (`bun`, lockfile `bun.lock`) but are independent projects with separate dependencies.
 
 ## weare-website
 
-All commands run from `weare-website/`. Uses **pnpm** as package manager (pnpm.lock present). Note: the `dev` script internally calls `pnpm run prebuild`, so **pnpm must also be installed**.
+All commands run from `weare-website/`. Uses **bun** as package manager (`bun.lock` at the repo root). Note: the `dev` script internally calls `bun run prebuild`.
 
 ```bash
-pnpm dev                   # Prebuild + start dev server (http://localhost:3000)
-pnpm run build             # Production build (runs prebuild + postbuild sitemap)
-pnpm run lint              # Biome check
-pnpm run lint:fix          # Biome check --fix
-pnpm run format            # Biome format --write
-pnpm run test:unit         # Vitest (watch mode)
-pnpm run test:unit:run     # Vitest (CI mode, single run)
-pnpm run test:unit:coverage # Vitest with coverage report
-pnpm run test:e2e          # Build + Playwright E2E tests
-pnpm run test:e2e:ui       # Build + Playwright with UI
-pnpm run test:e2e:debug    # Build + Playwright debug mode
-pnpm run analyze           # pnpmdle analysis
-pnpm run blur:generate     # Regenerate blur placeholders for images
-pnpm run sitemap:generate  # Regenerate sitemap
+bun dev                   # Prebuild + start dev server (http://localhost:3000)
+bun run build             # Production build (runs prebuild + postbuild sitemap)
+bun run lint              # Biome check
+bun run lint:fix          # Biome check --fix
+bun run format            # Biome format --write
+bun run test:unit         # Vitest (watch mode)
+bun run test:unit:run     # Vitest (CI mode, single run)
+bun run test:unit:coverage # Vitest with coverage report
+bun run test:e2e          # Build + Playwright E2E tests
+bun run test:e2e:ui       # Build + Playwright with UI
+bun run test:e2e:debug    # Build + Playwright debug mode
+bun run analyze           # Bundle analysis
+bun run blur:generate     # Regenerate blur placeholders for images
+bun run sitemap:generate  # Regenerate sitemap
 ```
 
 Run a single unit test: `pnpm vitest run lib/__tests__/path/to/test.ts`
@@ -62,16 +63,16 @@ Run a single unit test: `pnpm vitest run lib/__tests__/path/to/test.ts`
 
 ## story-website
 
-All commands run from `story-website/`. Uses **pnpm** as package manager.
+All commands run from `story-website/`. Uses **bun** as package manager.
 
 ```bash
-pnpm dev              # Prebuild + start dev server
-pnpm run build        # Production build
-pnpm run lint         # Biome check
-pnpm run lint:fix     # Biome check --fix
-pnpm run format       # Biome format --write
-pnpm run test:unit    # Vitest (watch mode)
-pnpm run test:unit:run # Vitest (CI mode, single run)
+bun dev              # Prebuild + start dev server
+bun run build        # Production build
+bun run lint         # Biome check
+bun run lint:fix     # Biome check --fix
+bun run format       # Biome format --write
+bun run test:unit    # Vitest (watch mode)
+bun run test:unit:run # Vitest (CI mode, single run)
 ```
 
 ### Tech Stack
@@ -92,3 +93,25 @@ pnpm run test:unit:run # Vitest (CI mode, single run)
 **Reading state**: `lib/reading-state.ts` persists reader progress (likely localStorage-based).
 
 **SVG icons**: Use `components/ui/Icon.tsx` instead of inline SVGs or direct icon imports.
+
+## esap-ltd
+
+Astro static site (no server runtime). Build output goes to `dist/`, deployed by `.github/workflows/deploy.yml` to Cloudflare Workers (config in `wrangler.jsonc`, headers in `public/_headers`).
+
+All commands run from `esap-ltd/`.
+
+```bash
+bun dev              # Prebuild + start dev server (http://localhost:3002)
+bun run build        # Prebuild + Astro static build → dist/
+bun run lint         # Biome check
+bun run format       # Biome format --write
+bun run deploy       # wrangler deploy (requires Cloudflare credentials)
+```
+
+### Architecture
+
+**Routing**: `src/pages/` holds zh-CN pages (default, no prefix); `src/pages/en/` holds English pages under `/en/`. Page shells are thin `.astro` files wrapping shared templates in `src/components/pages/`.
+
+**i18n**: Message JSON in `src/i18n/messages/{locale}/`; translations resolve at build time via `src/i18n/index.ts` (`createTranslator` — missing keys fail the build). The Navigation/Footer islands receive labels as props; there is no client-side i18n runtime.
+
+**Islands**: Interactive React components (animation, theme toggle, typewriter) hydrate via `client:visible` / `client:load`; all static content renders as plain HTML. Theme flash is prevented by an inline script in `src/layouts/BaseLayout.astro` (same storage key as `next-themes`).

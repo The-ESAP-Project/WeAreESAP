@@ -38,11 +38,10 @@ export function TimelineLine({ totalEvents: _totalEvents }: TimelineLineProps) {
     restDelta: 0.001,
   });
 
-  // 将滚动进度映射到 path 绘制进度（0 到 1）
-  const transformedProgress = useTransform(smoothProgress, [0, 1], [0, 1]);
-
-  // 如果启用了减少动画，直接显示完整状态
-  const pathLength = shouldReduceMotion ? 1 : transformedProgress;
+  // 将滚动进度映射到 path 绘制进度（0 到 1）；减少动画时固定为完整绘制
+  const pathLength = useTransform(smoothProgress, (progress) =>
+    shouldReduceMotion ? 1 : progress
+  );
 
   return (
     <div

@@ -9,12 +9,7 @@ on:
       - 'esap-ltd/**'
       - 'packages/**'
       - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.npmrc'
-      - '.nvmrc'
-      - '.node-version'
-      - '.dockerignore'
+      - 'bun.lock'
       - '.github/workflows/test.yml'
   pull_request:
     branches: [master, preview]
@@ -24,12 +19,7 @@ on:
       - 'esap-ltd/**'
       - 'packages/**'
       - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.npmrc'
-      - '.nvmrc'
-      - '.node-version'
-      - '.dockerignore'
+      - 'bun.lock'
       - '.github/workflows/test.yml'
 
 jobs:
@@ -38,17 +28,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: pnpm/action-setup@v6.1.0
       - uses: actions/setup-node@v7.1.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - name: Audit production dependencies
-        run: pnpm audit --prod
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Audit dependencies
+        run: bun audit
       - name: Check all workspace packages with Biome
-        run: pnpm -r lint
+        run: bun run --filter '*' lint
 
   test-unit:
     name: Unit Tests (${{ matrix.site }})
@@ -59,20 +47,18 @@ jobs:
         site: [weare-website, story-website, esap-ltd]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: pnpm/action-setup@v6.1.0
       - uses: actions/setup-node@v7.1.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir ${{ matrix.site }} run prebuild
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun --cwd ${{ matrix.site }} run prebuild
       - name: Run unit tests with coverage
         if: matrix.site == 'weare-website'
-        run: pnpm --dir weare-website exec vitest run --coverage
+        run: cd weare-website && bunx vitest run --coverage
       - name: Run unit tests (allow sites without test files)
         if: matrix.site != 'weare-website'
-        run: pnpm --dir ${{ matrix.site }} exec vitest run --passWithNoTests
+        run: cd ${{ matrix.site }} && bunx vitest run --passWithNoTests
       - uses: actions/upload-artifact@v7.0.2
         if: always() && matrix.site == 'weare-website'
         with:
@@ -85,15 +71,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: pnpm/action-setup@v6.1.0
       - uses: actions/setup-node@v7.1.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir weare-website exec playwright install --with-deps chromium firefox
-      - run: pnpm --dir weare-website run test:e2e
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: cd weare-website && bunx playwright install --with-deps chromium firefox
+      - run: bun --cwd weare-website run test:e2e
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
@@ -110,19 +94,22 @@ jobs:
         site: [weare-website, story-website, esap-ltd]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: pnpm/action-setup@v6.1.0
       - uses: actions/setup-node@v7.1.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir ${{ matrix.site }} run build
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun --cwd ${{ matrix.site }} run build
         env:
           NODE_ENV: production
           NEXT_TELEMETRY_DISABLED: '1'
-      - name: Check standalone server
-        run: test -f '${{ matrix.site }}/.next/standalone/${{ matrix.site }}/server.js'
+      - name: Check production build output
+        run: |
+          if [ '${{ matrix.site }}' = 'esap-ltd' ]; then
+            test -f 'esap-ltd/dist/index.html'
+          else
+            test -f '${{ matrix.site }}/.next/standalone/${{ matrix.site }}/server.js'
+          fi
 
   docker:
     name: Docker (${{ matrix.site }})
@@ -130,7 +117,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [weare-website, story-website, esap-ltd]
+        # esap-ltd is a static site deployed to Cloudflare Workers and has
+        # no Docker image.
+        site: [weare-website, story-website]
     steps:
       - uses: actions/checkout@v7.0.1
       - run: docker build --pull -f '${{ matrix.site }}/Dockerfile' -t esap-site .

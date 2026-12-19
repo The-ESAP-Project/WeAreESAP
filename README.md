@@ -12,7 +12,7 @@
 
 在这个世界里：馈散粒子改变了计算的本质，流体钛让意识得以延续，数据塔连接着所有人的记忆。1547、1548、1549——三个连续的编号，各自独立，但挨在一起。
 
-**在线访问**: [weare.esaps.net](https://weare.esaps.net)
+**在线访问**: [weare.esaps.net](https://weare.esaps.net) · [story.esaps.net](https://story.esaps.net) · [esap.ltd](https://esap.ltd)
 
 ### 网站内容
 
@@ -35,26 +35,25 @@
 
 ### 本地开发
 
-需要 Node.js **24.22.1 或更新的 24.x 安全版本**和仓库锁定的 **pnpm 12.4.1**。使用 `nvm install && nvm use` 读取根目录 `.nvmrc`，在仓库根目录安装依赖。部署要求见[部署指南](docs/DEPLOYMENT.md)。
+需要 Node.js **24.22.1 或更新的 24.x 安全版本**和 [bun](https://bun.sh/)（1.4+）。使用 `nvm install && nvm use` 读取根目录 `.nvmrc`，在仓库根目录安装依赖。部署要求见[部署指南](docs/DEPLOYMENT.md)。
 
 ```bash
 git clone https://github.com/The-ESAP-Project/WeAreESAP.git
 cd WeAreESAP
 nvm install && nvm use
-corepack enable
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 cd weare-website
-pnpm dev              # 开发服务器 → http://localhost:3000
-pnpm run build        # 生产构建
-pnpm run test:unit    # 单元测试
-pnpm run test:e2e     # E2E 测试
+bun dev              # 开发服务器 → http://localhost:3000
+bun run build        # 生产构建
+bun run test:unit    # 单元测试
+bun run test:e2e     # E2E 测试
 ```
 
 ### 项目结构
 
 ```
 WeAreESAP/
-├── weare-website/            # Next.js 项目
+├── weare-website/            # Next.js 项目（角色档案站 weare.esaps.net）
 │   ├── app/[locale]/         # 页面（按语言路由）
 │   ├── components/           # React 组件（按功能分目录）
 │   ├── data/
@@ -67,6 +66,9 @@ WeAreESAP/
 │   ├── lib/                  # 工具函数与数据加载
 │   ├── types/                # TypeScript 类型定义
 │   └── public/               # 静态资源
+├── story-website/            # Next.js 项目（互动故事站 story.esaps.net）
+├── esap-ltd/                 # Astro 静态站（工作室主页 esap.ltd，Cloudflare Workers 托管）
+├── packages/shared-ui/       # 三站共享的 React 动画组件
 ├── docs/                     # 世界观设定文档
 ├── CONTRIBUTING.md           # 贡献指南
 └── LICENSE                   # Apache 2.0

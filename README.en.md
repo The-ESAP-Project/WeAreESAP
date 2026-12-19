@@ -12,7 +12,7 @@
 
 In this world: feedscatteron particles redefined computation, fluid titanium sustains consciousness, and data towers hold the memories of everyone connected. 1547, 1548, 1549 — three consecutive numbers, each independent, yet standing side by side.
 
-**Visit**: [weare.esaps.net](https://weare.esaps.net)
+**Visit**: [weare.esaps.net](https://weare.esaps.net) · [story.esaps.net](https://story.esaps.net) · [esap.ltd](https://esap.ltd)
 
 ### What's on the Site
 
@@ -35,26 +35,25 @@ In this world: feedscatteron particles redefined computation, fluid titanium sus
 
 ### Local Development
 
-Requires **Node.js 24.22.1 or a newer 24.x security release** and the pinned **pnpm 12.4.1**. Run `nvm install && nvm use` from the repository root to use `.nvmrc`. See the [deployment guide](docs/DEPLOYMENT.md) for Docker, Vercel, and standalone requirements.
+Requires **Node.js 24.22.1 or a newer 24.x security release** and [bun](https://bun.sh/) (1.4+). Run `nvm install && nvm use` from the repository root to use `.nvmrc`. See the [deployment guide](docs/DEPLOYMENT.md) for Docker, Cloudflare, and standalone requirements.
 
 ```bash
 git clone https://github.com/The-ESAP-Project/WeAreESAP.git
 cd WeAreESAP
 nvm install && nvm use
-corepack enable
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 cd weare-website
-pnpm dev              # Dev server → http://localhost:3000
-pnpm run build        # Production build
-pnpm run test:unit    # Unit tests
-pnpm run test:e2e     # E2E tests
+bun dev              # Dev server → http://localhost:3000
+bun run build        # Production build
+bun run test:unit    # Unit tests
+bun run test:e2e     # E2E tests
 ```
 
 ### Project Structure
 
 ```
 WeAreESAP/
-├── weare-website/            # Next.js project
+├── weare-website/            # Next.js project (character archive, weare.esaps.net)
 │   ├── app/[locale]/         # Pages (locale-based routing)
 │   ├── components/           # React components (feature-based)
 │   ├── data/
@@ -67,6 +66,9 @@ WeAreESAP/
 │   ├── lib/                  # Utilities and data loaders
 │   ├── types/                # TypeScript type definitions
 │   └── public/               # Static assets
+├── story-website/            # Next.js project (interactive stories, story.esaps.net)
+├── esap-ltd/                 # Astro static site (studio homepage esap.ltd, served by Cloudflare Workers)
+├── packages/shared-ui/       # Shared React animation components
 ├── docs/                     # Worldbuilding documents
 ├── CONTRIBUTING.md           # Contribution guide
 └── LICENSE                   # Apache 2.0
