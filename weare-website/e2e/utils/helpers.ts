@@ -76,16 +76,24 @@ export async function toggleTheme(page: Page): Promise<void> {
     return;
   }
 
-  // 移动端:打开菜单后使用菜单内的主题按钮。spring 展开动画中的
-  // 元素可能短暂不可命中,用 force 点击绕过 actionability 检查。
-  await page.locator('[data-testid="mobile-menu-button"]').click();
-  const menuThemeButton = page
-    .locator('[data-testid="mobile-menu"]')
-    .getByRole("button", { name: /主题/i });
-  await menuThemeButton.waitFor({ state: "attached", timeout: 5000 });
+  // 移动端:菜单状态不做假设——上一次调用对"关闭"按钮的点击可能在
+  // exit 动画中被吞掉,菜单实际还开着;此时再点按钮会把它关上,后续
+  // 等待就在 detached 循环里耗到超时。开着直接复用,由本次打开者负责
+  // 关闭并等到菜单真正隐藏(AnimatePresence 会延迟摘除 DOM)。
+  const menuButton = page.locator('[data-testid="mobile-menu-button"]');
+  const menu = page.locator('[data-testid="mobile-menu"]');
+  const alreadyOpen = await menu.isVisible().catch(() => false);
+  if (!alreadyOpen) {
+    await menuButton.click();
+  }
+  const menuThemeButton = menu.getByRole("button", { name: /主题/i });
+  await menuThemeButton.waitFor({ state: "visible", timeout: 5000 });
   await menuThemeButton.dispatchEvent("click");
   await waitForAnimation(page, 200);
-  await page.locator('[data-testid="mobile-menu-button"]').click();
+  if (!alreadyOpen) {
+    await menuButton.click();
+    await menu.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
+  }
 }
 
 /**
@@ -129,10 +137,18 @@ export async function switchLanguage(
     // 移动端:打开菜单后直接点菜单内的语言按钮。语言按钮与主题按钮同处
     // 菜单面板底部,矮视口(CI headless)下几何位置可能在视口外,
     // force 点击不改几何位置——先 scrollIntoView 拉回视口(同 toggleTheme)。
-    await page.locator('[data-testid="mobile-menu-button"]').click();
-    const menuLocaleButton = page
-      .locator('[data-testid="mobile-menu"]')
-      .getByRole("button", { name: mobileLocaleNames[locale], exact: true });
+    // 菜单状态不做假设(同 toggleTheme):开着直接复用,关着才打开;
+    // 语言按钮点击后整页导航,菜单随页面卸载,无需关闭步骤。
+    const menuButton = page.locator('[data-testid="mobile-menu-button"]');
+    const menu = page.locator('[data-testid="mobile-menu"]');
+    const alreadyOpen = await menu.isVisible().catch(() => false);
+    if (!alreadyOpen) {
+      await menuButton.click();
+    }
+    const menuLocaleButton = menu.getByRole("button", {
+      name: mobileLocaleNames[locale],
+      exact: true,
+    });
     await menuLocaleButton.waitFor({ state: "visible", timeout: 5000 });
     await menuLocaleButton.scrollIntoViewIfNeeded();
     await menuLocaleButton.dispatchEvent("click");
