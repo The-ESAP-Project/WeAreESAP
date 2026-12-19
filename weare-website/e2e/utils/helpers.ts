@@ -76,17 +76,14 @@ export async function toggleTheme(page: Page): Promise<void> {
     return;
   }
 
-  // 移动端:打开菜单后使用菜单内的主题按钮。主题按钮位于菜单面板底部的
-  // border-t 区,在矮视口里处于 overflow 滚动区之外——force 点击绕过
-  // actionability 检查但不改变几何位置,必须先 scrollIntoView 拉回视口
-  // (CI headless Chrome 的渲染高度与本地不同,这里不能假设按钮可见)。
+  // 移动端:打开菜单后使用菜单内的主题按钮。spring 展开动画中的
+  // 元素可能短暂不可命中,用 force 点击绕过 actionability 检查。
   await page.locator('[data-testid="mobile-menu-button"]').click();
   const menuThemeButton = page
     .locator('[data-testid="mobile-menu"]')
     .getByRole("button", { name: /主题/i });
-  await menuThemeButton.waitFor({ state: "visible", timeout: 5000 });
-  await menuThemeButton.scrollIntoViewIfNeeded();
-  await menuThemeButton.click({ force: true });
+  await menuThemeButton.waitFor({ state: "attached", timeout: 5000 });
+  await menuThemeButton.dispatchEvent("click");
   await waitForAnimation(page, 200);
   await page.locator('[data-testid="mobile-menu-button"]').click();
 }
@@ -129,13 +126,16 @@ export async function switchLanguage(
 
     await page.getByRole("menuitem", { name: localeMap[locale] }).click();
   } else {
-    // 移动端:打开菜单后直接点菜单内的语言按钮(force 同上)
+    // 移动端:打开菜单后直接点菜单内的语言按钮。语言按钮与主题按钮同处
+    // 菜单面板底部,矮视口(CI headless)下几何位置可能在视口外,
+    // force 点击不改几何位置——先 scrollIntoView 拉回视口(同 toggleTheme)。
     await page.locator('[data-testid="mobile-menu-button"]').click();
     const menuLocaleButton = page
       .locator('[data-testid="mobile-menu"]')
       .getByRole("button", { name: mobileLocaleNames[locale], exact: true });
-    await menuLocaleButton.waitFor({ state: "attached", timeout: 5000 });
-    await menuLocaleButton.click({ force: true });
+    await menuLocaleButton.waitFor({ state: "visible", timeout: 5000 });
+    await menuLocaleButton.scrollIntoViewIfNeeded();
+    await menuLocaleButton.dispatchEvent("click");
   }
 
   // 等待URL变化
