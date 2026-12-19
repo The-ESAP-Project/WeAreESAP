@@ -25,6 +25,7 @@ import {
   PullToReveal,
 } from "@/components/character/detail";
 import type { Locale } from "@/i18n";
+import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { I18nProvider } from "@/i18n/client";
 import type { Character } from "@/types/character";
 
@@ -42,24 +43,28 @@ export function CharacterDetailIsland({
 }: CharacterDetailIslandProps) {
   return (
     <I18nProvider locale={locale} messages={messages}>
-      <PullToReveal
-        hiddenProfile={character.hiddenProfile}
-        characterColor={character.color.primary}
-        characterName={character.name}
-      >
-        <main className="min-h-screen">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
-            <CharacterHero character={character} />
-            <CharacterInfo character={character} />
-            <CharacterStory character={character} />
-            <CharacterSpeechStyle character={character} />
-            <CharacterAbilities character={character} />
-            <CharacterDailyLife character={character} />
-            <CharacterSpecialMoments character={character} />
-            <CharacterPhilosophy character={character} />
-          </div>
-        </main>
-      </PullToReveal>
+      {/* PullToReveal reads the theme (useTheme); React context does not
+          cross island boundaries, so this island carries its own provider. */}
+      <ThemeProvider>
+        <PullToReveal
+          hiddenProfile={character.hiddenProfile}
+          characterColor={character.color.primary}
+          characterName={character.name}
+        >
+          <main className="min-h-screen">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
+              <CharacterHero character={character} />
+              <CharacterInfo character={character} />
+              <CharacterStory character={character} />
+              <CharacterSpeechStyle character={character} />
+              <CharacterAbilities character={character} />
+              <CharacterDailyLife character={character} />
+              <CharacterSpecialMoments character={character} />
+              <CharacterPhilosophy character={character} />
+            </div>
+          </main>
+        </PullToReveal>
+      </ThemeProvider>
     </I18nProvider>
   );
 }
